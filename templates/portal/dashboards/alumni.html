@@ -1,62 +1,64 @@
 {% extends 'portal/base.html' %}
 {% block title %}Alumni Dashboard{% endblock %}
 {% block content %}
-<div class="page-head"><span>Alumni Dashboard</span><h1>Guide juniors, post opportunities and build your mentor score.</h1></div>
-<div class="cards four">
-    <div class="card metric kpi-card">
-        <i class="ph ph-users-three" style="font-size: 24px; color: var(--primary); margin-bottom: 8px;"></i>
-        <b class="kpi-value">{{ mentor_requests|length }}</b>
-        <span class="kpi-label">Mentor Requests</span>
+<div class="page-head">
+    <span>Alumni Dashboard</span>
+    <h1>Guide juniors, post opportunities and build your mentor score.</h1>
+    <p>Give back to your department through mentorship, referrals, and resume reviews.</p>
+</div>
+
+<div class="cards four mb-6">
+    <div class="card kpi-card">
+        <div class="kpi-icon" style="background:rgba(14,165,233,0.12);color:var(--primary);"><i class="ph ph-users-three"></i></div>
+        <div><b class="kpi-value">{{ mentor_requests|length }}</b><span class="kpi-label">Mentor Requests</span></div>
     </div>
-    <div class="card metric kpi-card">
-        <i class="ph ph-briefcase" style="font-size: 24px; color: var(--secondary); margin-bottom: 8px;"></i>
-        <b class="kpi-value">{{ jobs_posted|length }}</b>
-        <span class="kpi-label">Jobs Posted</span>
+    <div class="card kpi-card">
+        <div class="kpi-icon" style="background:rgba(20,184,166,0.12);color:var(--secondary);"><i class="ph ph-briefcase"></i></div>
+        <div><b class="kpi-value">{{ jobs_posted|length }}</b><span class="kpi-label">Jobs Posted</span></div>
     </div>
-    <div class="card metric kpi-card">
-        <i class="ph ph-handshake" style="font-size: 24px; color: var(--success); margin-bottom: 8px;"></i>
-        <b class="kpi-value">{{ referrals|length }}</b>
-        <span class="kpi-label">Referral Requests</span>
+    <div class="card kpi-card">
+        <div class="kpi-icon" style="background:rgba(34,197,94,0.12);color:var(--success);"><i class="ph ph-handshake"></i></div>
+        <div><b class="kpi-value">{{ referrals|length }}</b><span class="kpi-label">Referral Requests</span></div>
     </div>
-    <div class="card metric kpi-card">
-        <i class="ph ph-file-text" style="font-size: 24px; color: var(--primary); margin-bottom: 8px;"></i>
-        <b class="kpi-value">{{ reviews }}</b>
-        <span class="kpi-label">Resume Reviews</span>
+    <div class="card kpi-card">
+        <div class="kpi-icon" style="background:rgba(99,102,241,0.12);color:var(--accent);"><i class="ph ph-file-text"></i></div>
+        <div><b class="kpi-value">{{ reviews }}</b><span class="kpi-label">Resume Reviews</span></div>
     </div>
 </div>
+
 <div class="grid-2">
     <section class="panel">
-        <h2>Mentorship Requests</h2>
-        <div style="margin-top: 16px;">
-            {% for m in mentor_requests %}
-            <div class="list-row">
-                <div style="display: flex; gap: 12px; align-items: center;">
-                    <i class="ph ph-user-circle" style="font-size: 32px; color: var(--muted);"></i>
-                    <div>
-                        <b>{{ m.student.get_full_name }}</b>
-                        <p class="muted" style="margin: 0; font-size: 13px;">{{ m.get_topic_display }} &middot; {{ m.status }}</p>
-                    </div>
-                </div>
-                <div style="display: flex; gap: 8px;">
-                    <a class="btn small" href="{% url 'update_mentorship_status' m.id 'accepted' %}">Accept</a>
-                    <a class="btn ghost small danger" style="color: var(--danger)!important;" href="{% url 'update_mentorship_status' m.id 'rejected' %}">Reject</a>
+        <h2 style="font-size:16px;margin-bottom:16px;">Mentorship Requests</h2>
+        {% for m in mentor_requests %}
+        <div class="list-row">
+            <div style="display:flex;gap:12px;align-items:center;">
+                <div style="width:40px;height:40px;border-radius:var(--radius-sm);background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:16px;">{{ m.student.first_name|default:'?'|slice:':1'|upper }}</div>
+                <div>
+                    <b>{{ m.student.get_full_name }}</b>
+                    <p class="muted" style="font-size:13px;margin:0;">{{ m.get_topic_display }} · {{ m.status }}</p>
                 </div>
             </div>
-            {% empty %}
-            <div class="empty-state">
-                <div class="empty-icon">🎓</div>
-                <h4>No mentorship requests</h4>
-                <p>Requests from students will show up here.</p>
+            <div style="display:flex;gap:6px;">
+                <a class="btn small" href="{% url 'update_mentorship_status' m.id 'accepted' %}">Accept</a>
+                <a class="btn small ghost danger" style="color:var(--danger)!important;" href="{% url 'update_mentorship_status' m.id 'rejected' %}">Reject</a>
             </div>
-            {% endfor %}
         </div>
+        {% empty %}
+        <div class="empty-state" style="padding:30px;">
+            <div class="empty-icon"><i class="ph ph-graduation-cap"></i></div>
+            <h4>No mentorship requests</h4>
+            <p>Requests from students will appear here.</p>
+        </div>
+        {% endfor %}
     </section>
+
     <section class="panel">
-        <h2>Quick Actions</h2>
-        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
-            <a class="btn" style="width: 100%; justify-content: flex-start; gap: 12px;" href="{% url 'job_create' %}"><i class="ph ph-plus-circle" style="font-size: 20px;"></i> Post a New Job</a>
-            <a class="btn ghost" style="width: 100%; justify-content: flex-start; gap: 12px;" href="{% url 'referrals' %}"><i class="ph ph-handshake" style="font-size: 20px;"></i> Manage Referrals</a>
-            <a class="btn ghost" style="width: 100%; justify-content: flex-start; gap: 12px;" href="{% url 'resume_review' %}"><i class="ph ph-file-search" style="font-size: 20px;"></i> Review Resumes</a>
+        <h2 style="font-size:16px;margin-bottom:16px;">Quick Actions</h2>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+            <a class="btn" href="{% url 'job_create' %}"><i class="ph ph-plus-circle"></i> Post a New Job</a>
+            <a class="btn ghost" href="{% url 'referrals' %}"><i class="ph ph-handshake"></i> Manage Referrals</a>
+            <a class="btn ghost" href="{% url 'resume_review' %}"><i class="ph ph-file-search"></i> Review Resumes</a>
+            <a class="btn ghost" href="{% url 'profile_edit' %}"><i class="ph ph-pencil-simple"></i> Update Profile</a>
         </div>
     </section>
 </div>

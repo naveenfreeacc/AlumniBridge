@@ -1,72 +1,33 @@
 {% extends 'portal/base.html' %}
 {% block title %}Referrals — AlumniBridge{% endblock %}
 {% block content %}
-<div class="page-head">
-    <span>Career Tools</span>
-    <h1>Referral Tracking</h1>
-    <p>Request company referrals from alumni working in your target organisations.</p>
-</div>
-
+<div class="page-head"><span>Career Tools</span><h1>Referral Tracking</h1><p>Request company referrals from alumni working in your target organisations.</p></div>
 <div class="grid-2" style="align-items:start;gap:28px;">
-    <!-- Request Form -->
-    <form class="panel" method="post" style="position:sticky;top:80px;">
-        {% csrf_token %}
-        <h3 style="margin-bottom:4px;">✉️ Request a Referral</h3>
+    <form class="panel" method="post" style="position:sticky;top:80px;">{% csrf_token %}
+        <h3 style="margin-bottom:4px;font-size:16px;"><i class="ph ph-envelope"></i> Request a Referral</h3>
         <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Provide the job details and select an alumni who works at that company.</p>
         {% for field in form %}
-        <div style="margin-bottom:16px;">
-            <label for="{{ field.id_for_label }}" style="display:block;font-weight:700;margin-bottom:6px;font-size:13px;">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
-        </div>
+        <div style="margin-bottom:16px;"><label for="{{ field.id_for_label }}" style="display:block;font-weight:700;margin-bottom:6px;font-size:13px;">{{ field.label }}</label>{{ field }}{% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}</div>
         {% endfor %}
         <button class="btn full" type="submit">Submit Request</button>
     </form>
-
-    <!-- Referrals List -->
     <section>
-        <h3 style="margin-bottom:16px;">My Referrals</h3>
+        <h3 style="margin-bottom:16px;font-size:16px;">My Referrals</h3>
         {% if referrals %}
         <div style="display:flex;flex-direction:column;gap:12px;">
             {% for r in referrals %}
             <div class="panel">
                 <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
-                    <div>
-                        <strong style="font-size:15px;display:block;margin-bottom:2px;">{{ r.job.title|default:'General Referral' }}</strong>
-                        <div style="font-size:13px;color:var(--muted);">
-                            {{ r.student.get_full_name|default:r.student.username }} (Student) &bull; {{ r.alumni.get_full_name|default:r.alumni.username }} (Alumni)
-                        </div>
-                    </div>
-                    <span class="pill" style="{% if r.status == 'approved' %}background:rgba(34,197,94,0.15);color:#22c55e;{% elif r.status == 'rejected' %}background:rgba(239,68,68,0.12);color:#fca5a5;{% else %}background:rgba(245,158,11,0.15);color:#f59e0b;{% endif %}">{{ r.status|capfirst }}</span>
+                    <div><strong style="font-size:15px;display:block;margin-bottom:2px;">{{ r.job.title|default:'General Referral' }}</strong><div style="font-size:13px;color:var(--muted);">{{ r.student.get_full_name|default:r.student.username }} · {{ r.alumni.get_full_name|default:r.alumni.username }}</div></div>
+                    <span class="pill" style="{% if r.status == 'approved' %}background:rgba(34,197,94,0.15);color:var(--success);{% elif r.status == 'rejected' %}background:rgba(239,68,68,0.12);color:var(--danger);{% else %}background:rgba(245,158,11,0.15);color:var(--warning);{% endif %}">{{ r.status|capfirst }}</span>
                 </div>
-                
-                <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">📅 Requested on {{ r.created_at|date:"d M Y" }}</p>
-                
-                {% if r.message %}
-                <div style="padding:10px;background:rgba(255,255,255,0.03);border-radius:6px;font-size:13px;color:var(--muted);margin-bottom:12px;">
-                    "{{ r.message }}"
-                </div>
-                {% endif %}
-                
-                {% if user == r.alumni and r.status == 'pending' %}
-                <div class="card-actions" style="margin-top:12px;">
-                    <form method="post" action="{% url 'update_referral' r.id 'approved' %}" class="inline-form">{% csrf_token %}
-                        <button class="btn small" type="submit">Approve Referral</button>
-                    </form>
-                    <form method="post" action="{% url 'update_referral' r.id 'rejected' %}" class="inline-form">{% csrf_token %}
-                        <button class="btn small danger" type="submit">Reject</button>
-                    </form>
-                </div>
-                {% endif %}
+                <p style="font-size:13px;color:var(--muted);margin-bottom:12px;"><i class="ph ph-calendar"></i> {{ r.created_at|date:"d M Y" }}</p>
+                {% if r.message %}<div style="padding:10px;background:var(--card2);border-radius:6px;font-size:13px;color:var(--muted);margin-bottom:12px;">"{{ r.message }}"</div>{% endif %}
             </div>
             {% endfor %}
         </div>
         {% else %}
-        <div class="empty-state">
-            <div class="empty-icon">🤝</div>
-            <h3>No Referrals Yet</h3>
-            <p>You haven't sent or received any referral requests.</p>
-        </div>
+        <div class="empty-state"><div class="empty-icon"><i class="ph ph-handshake"></i></div><h3>No Referrals Yet</h3><p>You haven't sent or received any referral requests.</p></div>
         {% endif %}
     </section>
 </div>

@@ -1,119 +1,49 @@
 {% extends 'portal/base.html' %}
 {% block title %}Reports & Analytics — AlumniBridge{% endblock %}
 {% block content %}
-<div class="page-head">
-    <span>Analytics</span>
-    <h1>Department Reports</h1>
-    <p>Overview of network growth, engagement, and placement analytics.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-        <button class="btn" onclick="window.print()">📄 Export to PDF</button>
-        <a class="btn ghost" href="{% url 'export_csv' 'users' %}">⬇ Users CSV</a>
-        <a class="btn ghost" href="{% url 'export_csv' 'mentorships' %}">⬇ Mentorships CSV</a>
-        <a class="btn ghost" href="{% url 'export_csv' 'events' %}">⬇ Events CSV</a>
-    </div>
-</div>
-
-<!-- Key Metrics -->
+<div class="page-head"><span>Analytics</span><h1>Department Reports</h1><p>Overview of network growth, engagement, and placement analytics.</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;"><button class="btn" onclick="window.print()"><i class="ph ph-printer"></i> Export to PDF</button><a class="btn ghost" href="{% url 'export_csv' 'users' %}"><i class="ph ph-download-simple"></i> Users CSV</a><a class="btn ghost" href="{% url 'export_csv' 'mentorships' %}"><i class="ph ph-download-simple"></i> Mentorships CSV</a><a class="btn ghost" href="{% url 'export_csv' 'events' %}"><i class="ph ph-download-simple"></i> Events CSV</a></div></div>
 <div class="cards four" style="margin-bottom:28px;">
     {% for key, value in data.items %}
-    <div class="card metric kpi-card" style="text-align:center;padding:24px 16px;">
-        <div class="kpi-value" style="font-size:36px;font-weight:900;background:linear-gradient(135deg,var(--primary),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px;">{{ value }}</div>
-        <div class="kpi-label" style="font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;">{{ key|title }}</div>
-    </div>
+    <div class="card kpi-card"><div class="kpi-icon" style="background:rgba(14,165,233,0.12);color:var(--primary);"><i class="ph ph-chart-bar"></i></div><div><b class="kpi-value" style="color:var(--primary);">{{ value }}</b><span class="kpi-label">{{ key|title }}</span></div></div>
     {% endfor %}
 </div>
-
-<!-- Charts -->
 <div class="grid-2" style="gap:24px;margin-bottom:28px;">
-    <section class="panel">
-        <h2 style="margin-bottom:16px;">Company-wise Alumni</h2>
-        <div class="bar-chart" id="companyChart" style="min-height:300px;display:flex;align-items:flex-end;gap:10px;padding-top:20px;border-bottom:1px solid var(--line);"></div>
-    </section>
-    
-    <section class="panel">
-        <h2 style="margin-bottom:16px;">Batch-wise User Distribution</h2>
-        <div class="bar-chart" id="batchChart" style="min-height:300px;display:flex;align-items:flex-end;gap:10px;padding-top:20px;border-bottom:1px solid var(--line);"></div>
-    </section>
-    
-    <section class="panel">
-        <h2 style="margin-bottom:16px;">Top Skills (Supply)</h2>
-        <div class="bar-chart" id="skillChart" style="min-height:300px;display:flex;align-items:flex-end;gap:10px;padding-top:20px;border-bottom:1px solid var(--line);"></div>
-    </section>
-    
-    <section class="panel">
-        <h2 style="margin-bottom:16px;">Mentorship Requests Status</h2>
-        <div class="bar-chart" id="mentorshipChart" style="min-height:300px;display:flex;align-items:flex-end;gap:10px;padding-top:20px;border-bottom:1px solid var(--line);"></div>
-    </section>
+    <section class="panel"><h2 style="margin-bottom:16px;font-size:16px;">Company-wise Alumni</h2><div class="bar-chart" id="companyChart" style="min-height:300px;"></div></section>
+    <section class="panel"><h2 style="margin-bottom:16px;font-size:16px;">Batch-wise User Distribution</h2><div class="bar-chart" id="batchChart" style="min-height:300px;"></div></section>
+    <section class="panel"><h2 style="margin-bottom:16px;font-size:16px;">Top Skills (Supply)</h2><div class="bar-chart" id="skillChart" style="min-height:300px;"></div></section>
+    <section class="panel"><h2 style="margin-bottom:16px;font-size:16px;">Mentorship Requests Status</h2><div class="bar-chart" id="mentorshipChart" style="min-height:300px;"></div></section>
 </div>
-
 <script id="chartsData" type="application/json">{{ charts_json|safe }}</script>
 <script>
-// Simple vanilla JS chart renderer
 document.addEventListener('DOMContentLoaded', function() {
     try {
         const data = JSON.parse(document.getElementById('chartsData').textContent);
-        
         function renderChart(containerId, chartData, color) {
             const container = document.getElementById(containerId);
-            if (!container || !chartData || chartData.length === 0) {
-                if (container) container.innerHTML = '<div style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);padding:40px 0;"><i class="ph ph-chart-bar" style="font-size:48px;margin-bottom:16px;opacity:0.5;"></i><p>No data available yet</p></div>';
-                return;
-            }
-            
-            // Find max value for scaling
-            const maxVal = Math.max(...chartData.map(d => d.value));
-            
+            if (!container || !chartData || chartData.length === 0) { if (container) container.innerHTML = '<div style="width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);padding:40px 0;"><i class="ph ph-chart-bar" style="font-size:48px;margin-bottom:16px;opacity:0.5;"></i><p>No data available yet</p></div>'; return; }
+            const maxVal = Math.max(...chartData.map(d => d.value || d.total));
             container.innerHTML = '';
             chartData.forEach(item => {
-                const heightPct = maxVal > 0 ? (item.value / maxVal) * 100 : 0;
-                
+                const val = item.value || item.total;
+                const label = item.company || item.name || item.batch__name || item.status || 'Unknown';
+                const heightPct = maxVal > 0 ? (val / maxVal) * 100 : 0;
                 const barWrapper = document.createElement('div');
-                barWrapper.style.flex = '1';
-                barWrapper.style.display = 'flex';
-                barWrapper.style.flexDirection = 'column';
-                barWrapper.style.alignItems = 'center';
-                barWrapper.style.justifyContent = 'flex-end';
-                barWrapper.style.height = '100%';
-                
+                barWrapper.style.cssText = 'flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;';
                 const valLabel = document.createElement('div');
-                valLabel.textContent = item.value;
-                valLabel.style.fontSize = '11px';
-                valLabel.style.fontWeight = '700';
-                valLabel.style.marginBottom = '6px';
-                
+                valLabel.textContent = val; valLabel.style.cssText = 'font-size:11px;font-weight:700;margin-bottom:6px;';
                 const bar = document.createElement('div');
-                bar.style.width = '100%';
-                bar.style.maxWidth = '40px';
-                bar.style.height = Math.max(heightPct, 2) + '%';
-                bar.style.background = color || 'var(--primary)';
-                bar.style.borderRadius = '4px 4px 0 0';
-                bar.style.transition = 'height 1s ease-out';
-                bar.title = `${item.label}: ${item.value}`;
-                
+                bar.style.cssText = `width:100%;max-width:40px;height:${Math.max(heightPct,2)}%;background:${color};border-radius:4px 4px 0 0;transition:height 1s ease-out;`;
                 const nameLabel = document.createElement('div');
-                nameLabel.textContent = item.label.substring(0, 10) + (item.label.length > 10 ? '...' : '');
-                nameLabel.style.fontSize = '10px';
-                nameLabel.style.color = 'var(--muted)';
-                nameLabel.style.marginTop = '8px';
-                nameLabel.style.textAlign = 'center';
-                nameLabel.style.wordBreak = 'break-word';
-                nameLabel.style.width = '100%';
-                
-                barWrapper.appendChild(valLabel);
-                barWrapper.appendChild(bar);
-                barWrapper.appendChild(nameLabel);
-                container.appendChild(barWrapper);
+                nameLabel.textContent = label.substring(0, 10) + (label.length > 10 ? '...' : '');
+                nameLabel.style.cssText = 'font-size:10px;color:var(--muted);margin-top:8px;text-align:center;word-break:break-word;width:100%;';
+                barWrapper.append(valLabel, bar, nameLabel); container.appendChild(barWrapper);
             });
         }
-        
         renderChart('companyChart', data.companies, 'linear-gradient(to top, var(--primary), var(--secondary))');
         renderChart('batchChart', data.batches, 'linear-gradient(to top, #3b82f6, #60a5fa)');
         renderChart('skillChart', data.skills, 'linear-gradient(to top, #10b981, #34d399)');
-        renderChart('mentorshipChart', data.mentorship, 'linear-gradient(to top, #8b5cf6, #a78bfa)');
-        
-    } catch (e) {
-        console.error("Error rendering charts:", e);
-    }
+        renderChart('mentorshipChart', data.mentorships, 'linear-gradient(to top, #8b5cf6, #a78bfa)');
+    } catch (e) { console.error("Error rendering charts:", e); }
 });
 </script>
 {% endblock %}

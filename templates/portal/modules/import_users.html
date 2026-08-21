@@ -1,82 +1,38 @@
 {% extends 'portal/base.html' %}
 {% block title %}Import Users — AlumniBridge{% endblock %}
 {% block content %}
-<div class="page-head">
-    <span>Admin Tools</span>
-    <h1>Bulk Import Users</h1>
-    <p>Upload a CSV file to create or update student, alumni, or staff accounts.</p>
-</div>
-
+<div class="page-head"><span>Admin Tools</span><h1>Bulk Import Users</h1><p>Upload a CSV file to create or update student, alumni, or staff accounts.</p></div>
 <div class="grid-2" style="gap:24px;align-items:start;">
     <div class="panel">
-        <h3 style="margin-bottom:14px;">📤 Upload CSV</h3>
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div style="margin-bottom:16px;">
-                {% for field in form %}
-                <div style="margin-bottom:14px;">
-                    <label for="{{ field.id_for_label }}" style="display:block;font-weight:700;margin-bottom:6px;">{{ field.label }}</label>
-                    {{ field }}
-                    {% if field.help_text %}<p style="font-size:12px;color:var(--muted);margin-top:4px;">{{ field.help_text }}</p>{% endif %}
-                    {% if field.errors %}<ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
-                </div>
-                {% endfor %}
-            </div>
+        <h3 style="margin-bottom:14px;font-size:16px;"><i class="ph ph-upload-simple"></i> Upload CSV</h3>
+        <form method="post" enctype="multipart/form-data">{% csrf_token %}
+            {% for field in form %}
+            <div style="margin-bottom:14px;"><label for="{{ field.id_for_label }}" style="display:block;font-weight:700;margin-bottom:6px;">{{ field.label }}</label>{{ field }}{% if field.help_text %}<p style="font-size:12px;color:var(--muted);margin-top:4px;">{{ field.help_text }}</p>{% endif %}{% if field.errors %}<ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}</div>
+            {% endfor %}
             <button class="btn full" type="submit">Import Users</button>
         </form>
-
         {% if import_summary %}
         <div class="panel" style="margin-top:20px;background:rgba(34,197,94,0.06);border-color:rgba(34,197,94,0.2);">
-            <h4 style="margin-bottom:12px;">Import Summary</h4>
+            <h4 style="margin-bottom:12px;font-size:14px;">Import Summary</h4>
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-                <div style="text-align:center;padding:12px;background:rgba(34,197,94,0.1);border-radius:12px;">
-                    <strong style="display:block;font-size:24px;color:#22c55e;">{{ import_summary.created }}</strong>
-                    <span style="font-size:12px;color:var(--muted);">Created</span>
-                </div>
-                <div style="text-align:center;padding:12px;background:rgba(34,211,238,0.1);border-radius:12px;">
-                    <strong style="display:block;font-size:24px;color:var(--secondary);">{{ import_summary.updated }}</strong>
-                    <span style="font-size:12px;color:var(--muted);">Updated</span>
-                </div>
-                <div style="text-align:center;padding:12px;background:rgba(245,158,11,0.1);border-radius:12px;">
-                    <strong style="display:block;font-size:24px;color:#f59e0b;">{{ import_summary.skipped }}</strong>
-                    <span style="font-size:12px;color:var(--muted);">Skipped</span>
-                </div>
-                <div style="text-align:center;padding:12px;background:rgba(239,68,68,0.1);border-radius:12px;">
-                    <strong style="display:block;font-size:24px;color:var(--danger);">{{ import_summary.errors|length }}</strong>
-                    <span style="font-size:12px;color:var(--muted);">Errors</span>
-                </div>
+                <div style="text-align:center;padding:12px;background:rgba(34,197,94,0.1);border-radius:12px;"><strong style="display:block;font-size:24px;color:var(--success);">{{ import_summary.created }}</strong><span style="font-size:12px;color:var(--muted);">Created</span></div>
+                <div style="text-align:center;padding:12px;background:rgba(14,165,233,0.1);border-radius:12px;"><strong style="display:block;font-size:24px;color:var(--primary);">{{ import_summary.updated }}</strong><span style="font-size:12px;color:var(--muted);">Updated</span></div>
+                <div style="text-align:center;padding:12px;background:rgba(245,158,11,0.1);border-radius:12px;"><strong style="display:block;font-size:24px;color:var(--warning);">{{ import_summary.skipped }}</strong><span style="font-size:12px;color:var(--muted);">Skipped</span></div>
+                <div style="text-align:center;padding:12px;background:rgba(239,68,68,0.1);border-radius:12px;"><strong style="display:block;font-size:24px;color:var(--danger);">{{ import_summary.errors|length }}</strong><span style="font-size:12px;color:var(--muted);">Errors</span></div>
             </div>
-            {% if import_summary.errors %}
-            <h4 style="margin-bottom:8px;color:var(--danger);">Errors:</h4>
-            <ul style="font-size:13px;color:var(--muted);padding-left:20px;">
-                {% for err in import_summary.errors %}<li>{{ err }}</li>{% endfor %}
-            </ul>
-            {% endif %}
+            {% if import_summary.errors %}<h4 style="margin-bottom:8px;color:var(--danger);font-size:14px;">Errors:</h4><ul style="font-size:13px;color:var(--muted);padding-left:20px;">{% for err in import_summary.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
         </div>
         {% endif %}
     </div>
-
     <div class="panel">
-        <h3 style="margin-bottom:14px;">📋 CSV Format Guide</h3>
+        <h3 style="margin-bottom:14px;font-size:16px;"><i class="ph ph-info"></i> CSV Format Guide</h3>
         <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">Your CSV file must include a header row with the following columns:</p>
-        <div style="background:rgba(0,0,0,0.3);border-radius:12px;padding:16px;font-family:monospace;font-size:13px;margin-bottom:16px;overflow-x:auto;">
-            <strong style="display:block;color:var(--secondary);margin-bottom:6px;">Required columns:</strong>
-            username, email, first_name, last_name
-            <br><br>
-            <strong style="display:block;color:var(--muted);margin-bottom:6px;">Optional columns:</strong>
-            register_number, phone, company, job_role, location
+        <div style="background:var(--bg2);border-radius:12px;padding:16px;font-family:monospace;font-size:13px;margin-bottom:16px;overflow-x:auto;">
+            <strong style="display:block;color:var(--primary);margin-bottom:6px;">Required columns:</strong>username, email, first_name, last_name<br><br>
+            <strong style="display:block;color:var(--muted);margin-bottom:6px;">Optional columns:</strong>register_number, phone, company, job_role, location
         </div>
-        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;"><strong>Example row:</strong></p>
-        <div style="background:rgba(0,0,0,0.3);border-radius:12px;padding:14px;font-family:monospace;font-size:12px;overflow-x:auto;">
-            john.doe,john@example.com,John,Doe,22CS001,9876543210,Infosys,Software Engineer,Chennai
-        </div>
-        <div style="margin-top:16px;padding:14px;background:rgba(245,158,11,0.1);border-radius:12px;border-left:3px solid #f59e0b;">
-            <strong style="color:#f59e0b;">⚠ Note:</strong>
-            <p style="font-size:13px;color:var(--muted);margin:6px 0 0;">New users will be created with default password: <code style="background:rgba(255,255,255,0.1);padding:2px 6px;border-radius:6px;">AlumniBridge@123</code>. Instruct them to change it after first login.</p>
-        </div>
-        <div style="margin-top:14px;">
-            <a class="btn ghost" href="/manage/export/users/" aria-label="Download existing users as CSV">⬇ Download Existing Users CSV</a>
-        </div>
+        <div style="margin-top:16px;padding:14px;background:rgba(245,158,11,0.1);border-radius:12px;border-left:3px solid var(--warning);"><strong style="color:var(--warning);">Note:</strong><p style="font-size:13px;color:var(--muted);margin:6px 0 0;">New users get default password: <code style="background:var(--card2);padding:2px 6px;border-radius:6px;">AlumniBridge@123</code>. Instruct them to change it after first login.</p></div>
+        <div style="margin-top:14px;"><a class="btn ghost" href="/manage/export/users/"><i class="ph ph-download-simple"></i> Download Existing Users CSV</a></div>
     </div>
 </div>
 {% endblock %}

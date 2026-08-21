@@ -1,8 +1,13 @@
 {% extends 'portal/base.html' %}
+{% block title %}Pending — AlumniBridge{% endblock %}
 {% block content %}
-<div class="center-card glass">
-    <h1>{{ status }}</h1>
-    <p>{{ message }}</p>
-    <a class="btn" href="{% url 'logout' %}">Logout</a>
+<div style="display:flex;justify-content:center;align-items:center;min-height:60vh;padding:20px;">
+    <div class="center-card glass" style="text-align:center;max-width:480px;">
+        <div style="font-size:56px;margin-bottom:20px;"><i class="ph ph-clock" style="color:var(--warning);"></i></div>
+        <span class="eyebrow" style="color:var(--warning);">{{ status }}</span>
+        <h1 style="margin-bottom:16px;">Account Pending</h1>
+        <p style="color:var(--muted);margin-bottom:24px;line-height:1.6;">{{ message }}</p>
+        <a class="btn ghost" href="{% url 'logout' %}">Logout</a>
+    </div>
 </div>
 {% endblock %}

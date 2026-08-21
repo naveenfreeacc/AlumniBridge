@@ -1,54 +1,25 @@
 {% extends 'portal/base.html' %}
 {% block title %}Digital ID — AlumniBridge{% endblock %}
 {% block content %}
-<div class="page-head">
-    <span>Identity</span>
-    <h1>Digital ID Card</h1>
-    <p>Your premium AlumniBridge network identifier.</p>
-    <div style="margin-top:12px;">
-        <button class="btn" onclick="window.print()">📄 Print / Save PDF</button>
-    </div>
-</div>
-
+<div class="page-head"><span>Identity</span><h1>Digital ID Card</h1><p>Your premium AlumniBridge network identifier.</p><div style="margin-top:12px;"><button class="btn" onclick="window.print()"><i class="ph ph-printer"></i> Print / Save PDF</button></div></div>
 <div style="display:flex;justify-content:center;padding:40px 20px;">
     <div class="id-card glass" style="width:100%;max-width:380px;text-align:center;padding:36px 28px;position:relative;overflow:hidden;">
-        <!-- Accent bar -->
         <div style="position:absolute;top:0;left:0;right:0;height:6px;background:linear-gradient(90deg,var(--primary),var(--secondary));"></div>
-        
-        <!-- Avatar -->
         <div style="margin-bottom:20px;display:flex;justify-content:center;">
             {% if profile.photo %}
-            <img class="avatar profile-img" src="{{ profile.photo.url }}" alt="{{ profile.full_name }}" style="width:100px;height:100px;box-shadow:0 8px 24px rgba(0,0,0,0.2);{% if profile.approval_status == 'verified' %}border:3px solid #22c55e;{% endif %}">
+            <img class="avatar profile-img" src="{{ profile.photo.url }}" alt="{{ profile.full_name }}" style="width:100px;height:100px;border-radius:50%;object-fit:cover;{% if profile.approval_status == 'verified' %}border:3px solid var(--success);{% endif %}">
             {% else %}
-            <div class="avatar" style="width:100px;height:100px;font-size:40px;box-shadow:0 8px 24px rgba(0,0,0,0.2);{% if profile.approval_status == 'verified' %}border:3px solid #22c55e;{% endif %}">{{ profile.full_name|slice:':1'|upper }}</div>
+            <div class="avatar" style="width:100px;height:100px;font-size:40px;{% if profile.approval_status == 'verified' %}border:3px solid var(--success);{% endif %}">{{ profile.full_name|slice:':1'|upper }}</div>
             {% endif %}
         </div>
-        
-        <!-- Details -->
-        <h2 style="font-size:24px;margin:0 0 6px;letter-spacing:-0.5px;">{{ profile.full_name }} {% if profile.approval_status == 'verified' %}<span style="color:#22c55e;font-size:18px;vertical-align:middle;" title="Verified Account">✓</span>{% endif %}</h2>
-        <div style="display:inline-block;padding:4px 12px;background:rgba(255,255,255,0.06);border-radius:20px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--secondary);margin-bottom:16px;">
-            {{ profile.get_role_display }}
-        </div>
-        
-        <div style="font-size:14px;color:var(--text);margin-bottom:8px;font-weight:600;">{{ profile.department|default:'Department' }}</div>
+        <h2 style="font-size:24px;margin:0 0 6px;">{{ profile.full_name }} {% if profile.approval_status == 'verified' %}<span style="color:var(--success);font-size:18px;">✓</span>{% endif %}</h2>
+        <div style="display:inline-block;padding:4px 12px;background:var(--card2);border-radius:20px;font-size:12px;font-weight:700;text-transform:uppercase;color:var(--primary);margin-bottom:16px;">{{ profile.get_role_display }}</div>
+        <div style="font-size:14px;font-weight:600;margin-bottom:8px;">{{ profile.department|default:'Department' }}</div>
         <div style="font-size:13px;color:var(--muted);margin-bottom:4px;">Batch: {{ profile.batch|default:profile.passed_out_year|default:'-' }}</div>
         {% if profile.register_number %}<div style="font-size:13px;color:var(--muted);margin-bottom:16px;font-family:monospace;">ID: {{ profile.register_number }}</div>{% endif %}
-        
-        {% if profile.job_role or profile.company %}
-        <div style="padding-top:16px;border-top:1px solid var(--line);margin-bottom:20px;">
-            <div style="font-size:14px;font-weight:700;color:var(--text);margin-bottom:2px;">{{ profile.job_role|default:profile.designation }}</div>
-            {% if profile.company %}<div style="font-size:13px;color:var(--muted);">at {{ profile.company }}</div>{% endif %}
-        </div>
-        {% endif %}
-        
-        <!-- QR Code -->
-        <div style="background:white;padding:12px;border-radius:12px;display:inline-block;margin-bottom:12px;">
-            <img class="qr-img big" src="{% url 'qr_code' profile.user.username %}" alt="Profile QR" style="width:140px;height:140px;display:block;">
-        </div>
-        
-        <div style="font-size:11px;color:var(--muted);font-family:monospace;background:rgba(0,0,0,0.2);padding:6px 10px;border-radius:6px;word-break:break-all;">
-            alumnibridge.local/u/{{ profile.user.username }}/
-        </div>
+        {% if profile.job_role or profile.company %}<div style="padding-top:16px;border-top:1px solid var(--line);margin-bottom:20px;"><div style="font-size:14px;font-weight:700;">{{ profile.job_role|default:profile.designation }}</div>{% if profile.company %}<div style="font-size:13px;color:var(--muted);">at {{ profile.company }}</div>{% endif %}</div>{% endif %}
+        <div style="background:white;padding:12px;border-radius:12px;display:inline-block;margin-bottom:12px;"><img class="qr-img big" src="{% url 'qr_code' profile.user.username %}" alt="Profile QR" style="width:140px;height:140px;display:block;"></div>
+        <div style="font-size:11px;color:var(--muted);font-family:monospace;background:var(--card2);padding:6px 10px;border-radius:6px;word-break:break-all;">alumnibridge.local/u/{{ profile.user.username }}/</div>
     </div>
 </div>
 {% endblock %}

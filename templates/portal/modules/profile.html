@@ -2,34 +2,24 @@
 {% block title %}Profile{% endblock %}
 {% block content %}
 <div class="profile-cover glass card panel" style="display:flex;flex-direction:column;align-items:center;padding:48px 24px;text-align:center;position:relative;overflow:hidden;margin-bottom:24px;">
-    <!-- Abstract background header -->
     <div style="position:absolute;top:0;left:0;right:0;height:120px;{% if profile.cover_image %}background:url('{{ profile.cover_image.url }}') center/cover no-repeat;{% else %}background:linear-gradient(135deg,var(--primary),var(--secondary));opacity:0.8;{% endif %}"></div>
-    
     {% if profile.photo %}
-        <img class="avatar profile-img" src="{{ profile.photo.url }}" alt="{{ profile.full_name }} profile photo" style="width:120px;height:120px;border-radius:50%;border:4px solid var(--card);object-fit:cover;z-index:2;margin-bottom:16px;box-shadow:var(--shadow);">
+    <img class="avatar profile-img" src="{{ profile.photo.url }}" alt="{{ profile.full_name }}" style="width:120px;height:120px;border-radius:50%;border:4px solid var(--card);object-fit:cover;z-index:2;margin-bottom:16px;box-shadow:var(--shadow-lg);">
     {% else %}
-        <div class="avatar" style="width:120px;height:120px;border-radius:50%;border:4px solid var(--card);background:var(--primary);color:white;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:bold;z-index:2;margin-bottom:16px;box-shadow:var(--shadow);">{{ profile.full_name|slice:':1' }}</div>
+    <div class="avatar" style="width:120px;height:120px;border-radius:50%;border:4px solid var(--card);z-index:2;margin-bottom:16px;box-shadow:var(--shadow-lg);">{{ profile.full_name|slice:':1'|upper }}</div>
     {% endif %}
-    
     <div class="profile-title-block" style="z-index:2;width:100%;max-width:600px;">
-        <span class="eyebrow" style="color:var(--primary);font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin-bottom:8px;display:block;">
-            {{ profile.get_role_display }} {% if profile.approval_status == 'verified' %}<i class="ph-fill ph-check-circle" style="color:var(--success);font-size:14px;vertical-align:middle;margin-left:4px;" title="Verified Profile"></i>{% endif %}
-        </span>
+        <span class="eyebrow" style="display:block;margin-bottom:8px;">{{ profile.get_role_display }} {% if profile.approval_status == 'verified' %}<i class="ph-fill ph-check-circle" style="color:var(--success);font-size:14px;vertical-align:middle;"></i>{% endif %}</span>
         <h1 style="margin:0 0 8px;font-size:28px;">{{ profile.full_name }}</h1>
         {% if profile.job_role or profile.company %}
-        <p style="color:var(--muted);font-size:16px;margin:0 0 16px;">
-            <i class="ph ph-briefcase" style="margin-right:6px;vertical-align:text-bottom;"></i>
-            {{ profile.job_role|default:'Role not updated' }} {% if profile.company %}at {{ profile.company }}{% endif %}
-        </p>
+        <p style="color:var(--muted);font-size:16px;margin:0 0 16px;"><i class="ph ph-briefcase" style="margin-right:6px;"></i>{{ profile.job_role|default:'Role not updated' }} {% if profile.company %}at {{ profile.company }}{% endif %}</p>
         {% endif %}
-        
-        <div class="profile-badges" style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:24px;">
+        <div class="profile-badges" style="justify-content:center;margin-bottom:24px;">
             {% if profile.current_work_status %}<span class="pill" style="background:var(--card2);border:1px solid var(--line);">{{ profile.get_current_work_status_display }}</span>{% endif %}
-            {% if profile.available_for_mentorship %}<span class="pill" style="background:rgba(34,197,94,0.1);color:var(--success);border:1px solid rgba(34,197,94,0.2);"><i class="ph ph-chalkboard-teacher"></i> Mentorship Available</span>{% endif %}
-            {% if profile.referral_available %}<span class="pill" style="background:rgba(245,158,11,0.1);color:#f59e0b;border:1px solid rgba(245,158,11,0.2);"><i class="ph ph-handshake"></i> Referral Available</span>{% endif %}
+            {% if profile.available_for_mentorship %}<span class="pill success-pill"><i class="ph ph-chalkboard-teacher"></i> Mentorship Available</span>{% endif %}
+            {% if profile.referral_available %}<span class="pill warn-pill"><i class="ph ph-handshake"></i> Referral Available</span>{% endif %}
         </div>
     </div>
-    
     <div style="z-index:2;display:flex;gap:12px;justify-content:center;">
     {% if profile_user == user %}
         <a class="btn" href="{% url 'profile_edit' %}"><i class="ph ph-pencil-simple"></i> Edit Profile</a>
@@ -39,45 +29,45 @@
         {% elif connection_status == 'pending' %}
             <span class="btn ghost" style="pointer-events:none;opacity:0.7;"><i class="ph ph-clock"></i> Connection Pending</span>
         {% else %}
-            <form method="post" action="{% url 'send_connection' profile.user.username %}" style="margin:0;">{% csrf_token %}<button class="btn" type="submit"><i class="ph ph-user-plus"></i> Connect</button></form>
+            <form method="post" action="{% url 'send_connection' profile.user.username %}">{% csrf_token %}<button class="btn" type="submit"><i class="ph ph-user-plus"></i> Connect</button></form>
         {% endif %}
     {% endif %}
     </div>
 </div>
 <div class="grid-2">
     <section class="panel">
-        <h2>About</h2>
-        <p>{{ profile.bio|default:'No bio added yet.' }}</p>
-        <p><b>Department:</b> {{ profile.department|default:'-' }}</p>
-        <p><b>Batch:</b> {{ profile.batch|default:'-' }}</p>
-        <p><b>Location:</b> {{ profile.location|default:'-' }}</p>
+        <h2 style="font-size:16px;margin-bottom:16px;">About</h2>
+        <p style="color:var(--muted);margin-bottom:12px;">{{ profile.bio|default:'No bio added yet.' }}</p>
+        <p style="margin-bottom:8px;"><b>Department:</b> {{ profile.department|default:'-' }}</p>
+        <p style="margin-bottom:8px;"><b>Batch:</b> {{ profile.batch|default:'-' }}</p>
+        <p style="margin-bottom:8px;"><b>Location:</b> {{ profile.location|default:'-' }}</p>
         <p><b>Languages:</b> {{ profile.languages|default:'-' }}</p>
     </section>
     <section class="panel">
-        <h2>Current Working Details</h2>
-        <p><b>Status:</b> {{ profile.get_current_work_status_display|default:'Not Updated' }}</p>
-        <p><b>Company:</b> {{ profile.company|default:'-' }}</p>
-        <p><b>Role:</b> {{ profile.job_role|default:'-' }}</p>
-        <p><b>Experience:</b> {{ profile.experience_years }} years</p>
+        <h2 style="font-size:16px;margin-bottom:16px;">Current Working Details</h2>
+        <p style="margin-bottom:8px;"><b>Status:</b> {{ profile.get_current_work_status_display|default:'Not Updated' }}</p>
+        <p style="margin-bottom:8px;"><b>Company:</b> {{ profile.company|default:'-' }}</p>
+        <p style="margin-bottom:8px;"><b>Role:</b> {{ profile.job_role|default:'-' }}</p>
+        <p style="margin-bottom:8px;"><b>Experience:</b> {{ profile.experience_years }} years</p>
         <p><b>Passed-out Year:</b> {{ profile.passed_out_year|default:'-' }}</p>
     </section>
     <section class="panel">
-        <h2>Digital ID</h2>
-        <img class="qr-img" src="{% url 'qr_code' profile.user.username %}" alt="QR profile code">
-        <p>Public profile URL: <code>/u/{{ profile.user.username }}/</code></p>
-        <a class="btn small" href="{% url 'digital_id_user' profile.user.username %}">View Digital ID</a>
-        <p><b>Views:</b> {{ profile.profile_views }}</p>
+        <h2 style="font-size:16px;margin-bottom:16px;">Digital ID</h2>
+        <img class="qr-img" src="{% url 'qr_code' profile.user.username %}" alt="QR profile code" style="margin-bottom:12px;">
+        <p style="font-size:13px;color:var(--muted);margin-bottom:8px;">Public URL: <code>/u/{{ profile.user.username }}/</code></p>
+        <a class="btn small" href="{% url 'digital_id_user' profile.user.username %}"><i class="ph ph-identification-card"></i> View Digital ID</a>
+        <p style="margin-top:12px;font-size:13px;"><b>Views:</b> {{ profile.profile_views }}</p>
     </section>
     <section class="panel">
-        <h2>Skills</h2>
-        {% for s in profile.skills.all %}<span class="chip">{{ s.name }}</span>{% empty %}<p>No skills added.</p>{% endfor %}
+        <h2 style="font-size:16px;margin-bottom:16px;">Skills</h2>
+        {% for s in profile.skills.all %}<span class="chip">{{ s.name }}</span>{% empty %}<p class="muted">No skills added yet.</p>{% endfor %}
     </section>
     <section class="panel">
-        <h2>Professional Links</h2>
-        {% if profile.linkedin %}<p><a class="social-link" href="{{ profile.linkedin }}" target="_blank" rel="noopener">🔗 LinkedIn Profile</a></p>{% else %}<p class="muted">LinkedIn not added.</p>{% endif %}
-        {% if profile.github %}<p><a class="social-link" href="{{ profile.github }}" target="_blank" rel="noopener">💻 GitHub Profile</a></p>{% endif %}
-        {% if profile.portfolio %}<p><a class="social-link" href="{{ profile.portfolio }}" target="_blank" rel="noopener">🌐 Portfolio Website</a></p>{% endif %}
-        {% if profile.resume %}<p><a class="social-link" href="{{ profile.resume.url }}" target="_blank" rel="noopener">📄 Download Resume</a></p>{% endif %}
+        <h2 style="font-size:16px;margin-bottom:16px;">Professional Links</h2>
+        {% if profile.linkedin %}<p style="margin-bottom:8px;"><a class="social-link" href="{{ profile.linkedin }}" target="_blank" rel="noopener"><i class="ph ph-linkedin-logo"></i> LinkedIn</a></p>{% else %}<p class="muted" style="margin-bottom:8px;">LinkedIn not added.</p>{% endif %}
+        {% if profile.github %}<p style="margin-bottom:8px;"><a class="social-link" href="{{ profile.github }}" target="_blank" rel="noopener"><i class="ph ph-github-logo"></i> GitHub</a></p>{% endif %}
+        {% if profile.portfolio %}<p style="margin-bottom:8px;"><a class="social-link" href="{{ profile.portfolio }}" target="_blank" rel="noopener"><i class="ph ph-globe"></i> Portfolio</a></p>{% endif %}
+        {% if profile.resume %}<p><a class="social-link" href="{{ profile.resume.url }}" target="_blank" rel="noopener"><i class="ph ph-file-text"></i> Download Resume</a></p>{% endif %}
     </section>
 </div>
 {% endblock %}

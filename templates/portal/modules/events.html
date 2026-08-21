@@ -2,75 +2,57 @@
 {% block title %}Events — AlumniBridge{% endblock %}
 {% block content %}
 <div class="page-head">
-    <span>Events</span>
-    <h1>Webinars, Workshops &amp; Alumni Meets</h1>
+    <span>Events</span><h1>Webinars, Workshops &amp; Alumni Meets</h1>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
-        <a class="btn ghost" href="{% url 'event_calendar' %}">📅 Calendar View</a>
-        {% if user.profile.role == 'staff' or user.profile.role == 'admin' %}<a class="btn" href="{% url 'event_create' %}">+ Create Event</a>{% endif %}
+        <a class="btn ghost" href="{% url 'event_calendar' %}"><i class="ph ph-calendar-blank"></i> Calendar View</a>
+        {% if user.profile.role == 'staff' or user.profile.role == 'admin' %}<a class="btn" href="{% url 'event_create' %}"><i class="ph ph-plus-circle"></i> Create Event</a>{% endif %}
     </div>
 </div>
-
 <div class="section">
     <div class="section-head"><span>Upcoming</span><h2>Upcoming Events</h2></div>
     {% if upcoming_events %}
     <div class="cards three">
         {% for e in upcoming_events %}
-        <div class="card" style="position:relative;overflow:hidden;">
-            <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--secondary));"></div>
+        <div class="card premium-alumni-card" style="display:flex;flex-direction:column;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
                 <span class="pill">{{ e.get_event_type_display }}</span>
                 <span style="font-size:12px;color:var(--muted);">{{ e.date }}</span>
             </div>
             <h3 style="margin:8px 0 6px;">{{ e.title }}</h3>
-            <p style="color:var(--muted);font-size:13px;margin-bottom:6px;">
-                🕐 {{ e.start_time }}{% if e.end_time %} – {{ e.end_time }}{% endif %}
-                {% if e.venue %} &bull; 📍 {{ e.venue }}{% elif e.online_link %} &bull; 🔗 Online{% endif %}
-            </p>
-            {% if e.speaker_name %}<p style="font-size:13px;color:var(--secondary);margin-bottom:6px;">Speaker: {{ e.speaker_name }}</p>{% endif %}
-            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">{{ e.description|truncatechars:120 }}</p>
-            <div class="card-actions">
-                <form method="post" action="{% url 'event_register' e.id %}">{% csrf_token %}
-                    <button class="btn small" type="submit" aria-label="Register for {{ e.title }}">Register</button>
-                </form>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:6px;"><i class="ph ph-clock"></i> {{ e.start_time }}{% if e.end_time %} – {{ e.end_time }}{% endif %} {% if e.venue %}· <i class="ph ph-map-pin"></i> {{ e.venue }}{% elif e.online_link %}· <i class="ph ph-video-camera"></i> Online{% endif %}</p>
+            {% if e.speaker_name %}<p style="font-size:13px;color:var(--primary);margin-bottom:6px;"><i class="ph ph-user"></i> {{ e.speaker_name }}</p>{% endif %}
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;flex:1;">{{ e.description|truncatechars:120 }}</p>
+            <div class="card-actions" style="margin-top:0;padding-top:12px;border-top:1px solid var(--line);">
+                <form method="post" action="{% url 'event_register' e.id %}">{% csrf_token %}<button class="btn small" type="submit">Register</button></form>
                 {% if user == e.created_by or user.profile.role == 'staff' or user.profile.role == 'admin' %}
                 <a class="btn small ghost" href="{% url 'event_attendance' e.id %}">Attendance</a>
                 <a class="btn small ghost" href="{% url 'event_edit' e.id %}">Edit</a>
-                <form method="post" action="{% url 'event_delete' e.id %}" onsubmit="return confirm('Delete this event?')">{% csrf_token %}
-                    <button class="btn small danger" type="submit">Delete</button>
-                </form>
+                <form method="post" action="{% url 'event_delete' e.id %}" onsubmit="return confirm('Delete this event?')">{% csrf_token %}<button class="btn small danger" type="submit">Delete</button></form>
                 {% endif %}
             </div>
         </div>
         {% endfor %}
     </div>
     {% else %}
-    <div class="empty-state">
-        <div class="empty-icon">📅</div>
-        <h3>No Upcoming Events</h3>
-        <p>There are no upcoming events scheduled right now. Check back soon!</p>
-        {% if user.profile.role == 'staff' or user.profile.role == 'admin' %}<a class="btn" href="{% url 'event_create' %}">Create an Event</a>{% endif %}
-    </div>
+    <div class="empty-state"><div class="empty-icon"><i class="ph ph-calendar-blank"></i></div><h3>No Upcoming Events</h3><p>There are no upcoming events scheduled right now. Check back soon!</p>{% if user.profile.role == 'staff' or user.profile.role == 'admin' %}<a class="btn" href="{% url 'event_create' %}">Create an Event</a>{% endif %}</div>
     {% endif %}
 </div>
-
 {% if past_events %}
 <div class="section">
     <div class="section-head"><span>Archive</span><h2>Past Events</h2></div>
     <div class="cards three">
         {% for e in past_events %}
-        <div class="card" style="opacity:0.8;">
+        <div class="card" style="opacity:0.8;display:flex;flex-direction:column;">
             <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
-                <span class="pill" style="background:rgba(255,255,255,0.05);">{{ e.get_event_type_display }}</span>
+                <span class="pill" style="background:var(--card2);">{{ e.get_event_type_display }}</span>
                 <span style="font-size:12px;color:var(--muted);">{{ e.date }}</span>
             </div>
             <h3 style="margin:8px 0 6px;">{{ e.title }}</h3>
-            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">{{ e.description|truncatechars:100 }}</p>
-            <div class="card-actions">
+            <p style="font-size:13px;color:var(--muted);margin-bottom:14px;flex:1;">{{ e.description|truncatechars:100 }}</p>
+            <div class="card-actions" style="margin-top:0;padding-top:12px;border-top:1px solid var(--line);">
                 {% if user == e.created_by or user.profile.role == 'staff' or user.profile.role == 'admin' %}
                 <a class="btn small ghost" href="{% url 'event_attendance' e.id %}">View Attendance</a>
-                <form method="post" action="{% url 'event_delete' e.id %}" onsubmit="return confirm('Delete this event?')">{% csrf_token %}
-                    <button class="btn small danger" type="submit">Delete</button>
-                </form>
+                <form method="post" action="{% url 'event_delete' e.id %}" onsubmit="return confirm('Delete this event?')">{% csrf_token %}<button class="btn small danger" type="submit">Delete</button></form>
                 {% endif %}
             </div>
         </div>

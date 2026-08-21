@@ -2,83 +2,39 @@
 {% block title %}Jobs & Referrals — AlumniBridge{% endblock %}
 {% block content %}
 <div class="page-head">
-    <span>Career</span>
-    <h1>Jobs &amp; Internships</h1>
+    <span>Career</span><h1>Jobs &amp; Internships</h1>
     <p>Discover verified opportunities shared by alumni and staff.</p>
-    {% if user.profile.role != 'student' %}
-    <div style="margin-top:12px;">
-        <a class="btn" href="{% url 'job_create' %}">+ Post Job</a>
-    </div>
-    {% endif %}
+    {% if user.profile.role != 'student' %}<div style="margin-top:12px;"><a class="btn" href="{% url 'job_create' %}"><i class="ph ph-plus-circle"></i> Post Job</a></div>{% endif %}
 </div>
-
-<!-- Filters -->
 <form class="panel" method="get" style="margin-bottom:24px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
-    <div style="flex:1;min-width:200px;">
-        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Search</label>
-        <input name="q" value="{{ q }}" placeholder="Job title, company, skills..." aria-label="Search query" style="width:100%;">
-    </div>
-    <div style="flex:1;min-width:150px;">
-        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Location</label>
-        <input name="location" value="{{ location }}" placeholder="City or Remote" aria-label="Location filter" style="width:100%;">
-    </div>
-    <div style="flex:1;min-width:140px;">
-        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Job Type</label>
-        <select name="job_type" aria-label="Job type filter" style="width:100%;">
-            <option value="">All Types</option>
-            <option value="internship" {% if job_type == 'internship' %}selected{% endif %}>Internship</option>
-            <option value="fulltime" {% if job_type == 'fulltime' %}selected{% endif %}>Full Time</option>
-            <option value="parttime" {% if job_type == 'parttime' %}selected{% endif %}>Part Time</option>
-        </select>
-    </div>
-    <div style="flex:1;min-width:140px;">
-        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Status</label>
-        <select name="verified" aria-label="Verified filter" style="width:100%;">
-            <option value="">All</option>
-            <option value="yes" {% if verified == 'yes' %}selected{% endif %}>Verified Only</option>
-        </select>
-    </div>
-    <div>
-        <button class="btn" type="submit" style="height:38px;padding:0 20px;">Search</button>
-    </div>
+    <div style="flex:1;min-width:200px;"><label style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);display:block;">Search</label><input name="q" value="{{ q }}" placeholder="Job title, company, skills..."></div>
+    <div style="flex:1;min-width:150px;"><label style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);display:block;">Location</label><input name="location" value="{{ location }}" placeholder="City or Remote"></div>
+    <div style="flex:1;min-width:140px;"><label style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);display:block;">Job Type</label><select name="job_type"><option value="">All Types</option><option value="internship" {% if job_type == 'internship' %}selected{% endif %}>Internship</option><option value="fulltime" {% if job_type == 'fulltime' %}selected{% endif %}>Full Time</option><option value="parttime" {% if job_type == 'parttime' %}selected{% endif %}>Part Time</option></select></div>
+    <div style="flex:1;min-width:140px;"><label style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);display:block;">Status</label><select name="verified"><option value="">All</option><option value="yes" {% if verified == 'yes' %}selected{% endif %}>Verified Only</option></select></div>
+    <div><button class="btn" type="submit" style="height:42px;">Search</button></div>
 </form>
-
-<!-- Jobs List -->
 {% if jobs %}
 <div class="cards three">
     {% for job in jobs %}
-    <div class="card" style="position:relative;overflow:hidden;display:flex;flex-direction:column;">
-        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--secondary));"></div>
-        
+    <div class="card premium-alumni-card" style="display:flex;flex-direction:column;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
-            <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <span class="pill" style="font-size:11px;">{{ job.get_job_type_display }}</span>
-                {% if job.is_verified %}<span class="pill success-pill" style="font-size:11px;">✓ Verified</span>{% endif %}
-            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;"><span class="pill" style="font-size:11px;">{{ job.get_job_type_display }}</span>{% if job.is_verified %}<span class="pill success-pill" style="font-size:11px;">✓ Verified</span>{% endif %}</div>
             <span style="font-size:11px;color:var(--muted);white-space:nowrap;">{{ job.created_at|date:"d M Y" }}</span>
         </div>
-        
         <h3 style="margin:0 0 4px;font-size:18px;">{{ job.title }}</h3>
-        <p style="font-size:14px;color:var(--secondary);font-weight:700;margin:0 0 12px;">{{ job.company }} {% if job.location %}· <span style="font-weight:400;color:var(--muted);">{{ job.location }}</span>{% endif %}</p>
-        
+        <p style="font-size:14px;color:var(--primary);font-weight:700;margin:0 0 12px;">{{ job.company }} {% if job.location %}· <span style="font-weight:400;color:var(--muted);">{{ job.location }}</span>{% endif %}</p>
         <div style="flex:1;">
-            <p style="font-size:13px;color:var(--muted);margin-bottom:6px;"><strong>CTC/Stipend:</strong> {{ job.ctc|default:'Not disclosed' }}</p>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:6px;"><strong>CTC:</strong> {{ job.ctc|default:'Not disclosed' }}</p>
             {% if job.skills_required %}<p style="font-size:13px;color:var(--muted);margin-bottom:6px;"><strong>Skills:</strong> {{ job.skills_required }}</p>{% endif %}
             <p style="font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5;">{{ job.description|truncatechars:120 }}</p>
         </div>
-        
         <div style="padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;">
-            <span style="font-size:12px;color:var(--danger);font-weight:600;">{% if job.last_date %}Deadline: {{ job.last_date|date:"d M Y" }}{% else %}No deadline set{% endif %}</span>
+            <span style="font-size:12px;color:var(--danger);font-weight:600;">{% if job.last_date %}Deadline: {{ job.last_date|date:"d M Y" }}{% else %}No deadline{% endif %}</span>
             <div class="card-actions" style="margin-top:0;">
-                {% if user.profile.role == 'student' %}
-                <a class="btn small" href="{% url 'job_apply' job.id %}">Apply</a>
-                {% endif %}
+                {% if user.profile.role == 'student' %}<a class="btn small" href="{% url 'job_apply' job.id %}">Apply</a>{% endif %}
                 {% if user == job.posted_by or user.profile.role == 'staff' or user.profile.role == 'admin' %}
                 <a class="btn small ghost" href="{% url 'job_edit' job.id %}">Edit</a>
-                <form method="post" action="{% url 'job_delete' job.id %}" class="inline-form" onsubmit="return confirm('Delete this job post?')">
-                    {% csrf_token %}
-                    <button class="btn small danger" type="submit">Delete</button>
-                </form>
+                <form method="post" action="{% url 'job_delete' job.id %}" class="inline-form" onsubmit="return confirm('Delete this job post?')">{% csrf_token %}<button class="btn small danger" type="submit">Delete</button></form>
                 {% endif %}
             </div>
         </div>
@@ -87,10 +43,6 @@
 </div>
 {% include 'portal/partials/pagination.html' with page_obj=jobs %}
 {% else %}
-<div class="empty-state">
-    <div class="empty-icon">💼</div>
-    <h3>No Jobs Found</h3>
-    <p>We couldn't find any opportunities matching your criteria. Try adjusting your filters.</p>
-</div>
+<div class="empty-state"><div class="empty-icon"><i class="ph ph-briefcase"></i></div><h3>No Jobs Found</h3><p>We couldn't find any opportunities matching your criteria. Try adjusting your filters.</p></div>
 {% endif %}
 {% endblock %}

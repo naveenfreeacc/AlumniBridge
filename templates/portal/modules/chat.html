@@ -1,79 +1,42 @@
 {% extends 'portal/base.html' %}
 {% block title %}Chat — AlumniBridge{% endblock %}
 {% block content %}
-<div class="page-head">
-    <span>Messaging</span>
-    <h1>Department Chat</h1>
-</div>
-<div class="chat-layout" style="height:calc(100vh - 200px);min-height:480px;">
-    <!-- Room List -->
+<div class="page-head"><span>Messaging</span><h1>Department Chat</h1></div>
+<div class="chat-layout">
     <section class="panel" style="overflow-y:auto;max-height:100%;padding:0;">
-        <div style="padding:16px 16px 10px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;">Conversations</div>
+        <div style="padding:16px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px;">Conversations</div>
         {% for room in rooms %}
         <a class="list-row" href="{% url 'chat' %}?room={{ room.id }}" style="padding:14px 16px;{% if room.id == selected.id %}background:var(--card2);{% endif %}text-decoration:none;display:flex;align-items:center;gap:12px;">
-            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-weight:900;color:white;font-size:16px;flex-shrink:0;">
-                {{ room.name|slice:':1'|upper }}
-            </div>
-            <div style="min-width:0;">
-                <div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ room.name|default:'Chat Room' }}</div>
-                <div style="font-size:11px;color:var(--muted);">{{ room.participants.count }} participants</div>
-            </div>
+            <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:16px;flex-shrink:0;">{{ room.name|slice:':1'|upper }}</div>
+            <div style="min-width:0;"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ room.name|default:'Chat Room' }}</div><div style="font-size:11px;color:var(--muted);">{{ room.participants.count }} participants</div></div>
         </a>
         {% empty %}
-        {% empty %}
-        <div style="padding:48px 20px;text-align:center;">
-            <i class="ph ph-chats-circle" style="font-size:48px;color:var(--muted);margin-bottom:16px;"></i>
-            <p style="color:var(--muted);font-size:14px;margin-bottom:16px;">No conversations yet.</p>
-            <a class="btn small ghost" href="{% url 'alumni_directory' %}">Browse Alumni</a>
-        </div>
+        <div style="padding:48px 20px;text-align:center;"><i class="ph ph-chats-circle" style="font-size:48px;color:var(--muted);margin-bottom:16px;display:block;"></i><p style="color:var(--muted);font-size:14px;margin-bottom:16px;">No conversations yet.</p><a class="btn small ghost" href="{% url 'alumni_directory' %}">Browse Alumni</a></div>
         {% endfor %}
     </section>
-
-    <!-- Message Area -->
-    <section class="panel chat-box" style="display:flex;flex-direction:column;padding:0;overflow:hidden;"
-        data-room="{{ selected.id|default:'' }}"
-        data-poll-url="{% if selected %}{% url 'chat_poll' selected.id %}{% endif %}"
-        data-send-url="{% if selected %}{% url 'chat_send_ajax' selected.id %}{% endif %}">
+    <section class="panel chat-box" style="display:flex;flex-direction:column;padding:0;overflow:hidden;" data-room="{{ selected.id|default:'' }}" data-poll-url="{% if selected %}{% url 'chat_poll' selected.id %}{% endif %}" data-send-url="{% if selected %}{% url 'chat_send_ajax' selected.id %}{% endif %}">
         {% if selected %}
         <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;">
-            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-weight:900;color:white;">
-                {{ selected.name|slice:':1'|upper }}
-            </div>
-            <div>
-                <div style="font-weight:700;">{{ selected.name|default:'Chat' }}</div>
-                <div style="font-size:11px;color:var(--muted);">{{ selected.participants.count }} participants &bull; Refreshes every 4s</div>
-            </div>
+            <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;">{{ selected.name|slice:':1'|upper }}</div>
+            <div><div style="font-weight:700;">{{ selected.name|default:'Chat' }}</div><div style="font-size:11px;color:var(--muted);">{{ selected.participants.count }} participants · Refreshes every 4s</div></div>
         </div>
         <div id="messagesArea" style="flex:1;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:16px;background:var(--bg2);">
             {% for m in selected.messages.all %}
-            <div class="message {% if m.sender == user %}mine{% endif %}" data-id="{{ m.id }}" style="max-width:75%; padding:12px 16px; border-radius:16px; background: {% if m.sender == user %}var(--primary){% else %}var(--card){% endif %}; color: {% if m.sender == user %}white{% else %}var(--text){% endif %}; align-self: {% if m.sender == user %}flex-end{% else %}flex-start{% endif %}; border: 1px solid {% if m.sender == user %}transparent{% else %}var(--line){% endif %}; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+            <div class="message {% if m.sender == user %}mine{% endif %}" data-id="{{ m.id }}" style="max-width:75%;padding:12px 16px;border-radius:16px;{% if m.sender == user %}background:linear-gradient(135deg,var(--primary),var(--secondary));color:#fff;align-self:flex-end;{% else %}background:var(--card);align-self:flex-start;{% endif %}">
                 {% if m.sender != user %}<b style="display:block;font-size:12px;opacity:0.8;margin-bottom:4px;color:var(--primary);">{{ m.sender.get_full_name|default:m.sender.username }}</b>{% endif %}
                 <p style="margin:0;font-size:14px;line-height:1.5;">{{ m.body|urlize }}</p>
-                {% if m.file %}
-                    {% if '.jpg' in m.file.url|lower or '.jpeg' in m.file.url|lower or '.png' in m.file.url|lower or '.gif' in m.file.url|lower or '.webp' in m.file.url|lower %}
-                        <a href="{{ m.file.url }}" target="_blank"><img src="{{ m.file.url }}" class="chat-img" alt="Attachment" style="margin-top:8px;border-radius:8px;max-width:100%;"></a>
-                    {% else %}
-                        <a href="{{ m.file.url }}" style="font-size:13px;font-weight:500;display:flex;align-items:center;gap:6px;margin-top:8px;color:inherit;text-decoration:underline;" target="_blank"><i class="ph ph-paperclip"></i> Attachment</a>
-                    {% endif %}
-                {% endif %}
+                {% if m.file %}{% if '.jpg' in m.file.url|lower or '.jpeg' in m.file.url|lower or '.png' in m.file.url|lower or '.gif' in m.file.url|lower or '.webp' in m.file.url|lower %}<a href="{{ m.file.url }}" target="_blank"><img src="{{ m.file.url }}" class="chat-img" alt="Attachment" style="margin-top:8px;border-radius:8px;max-width:100%;"></a>{% else %}<a href="{{ m.file.url }}" style="font-size:13px;display:flex;align-items:center;gap:6px;margin-top:8px;" target="_blank"><i class="ph ph-paperclip"></i> Attachment</a>{% endif %}{% endif %}
                 <small style="display:block;font-size:11px;opacity:0.6;margin-top:6px;text-align:right;">{{ m.created_at|time:'H:i' }}</small>
             </div>
             {% endfor %}
         </div>
-        <form id="chatForm" class="chat-input" method="post" enctype="multipart/form-data" style="border-top:1px solid var(--line);padding:12px 16px;">
-            {% csrf_token %}
-            {{ form.body }}
-            <button class="btn" type="submit" style="flex-shrink:0;" aria-label="Send message">Send</button>
-        </form>
+        <form id="chatForm" class="chat-input" method="post" enctype="multipart/form-data" style="border-top:1px solid var(--line);padding:12px 16px;">{% csrf_token %}{{ form.body }}<button class="btn" type="submit" style="flex-shrink:0;">Send</button></form>
         {% else %}
         <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;background:var(--bg2);">
-            <i class="ph ph-chat-circle-dots" style="font-size:64px;color:var(--muted);margin-bottom:24px;"></i>
+            <i class="ph ph-chat-circle-dots" style="font-size:64px;color:var(--muted);margin-bottom:24px;display:block;"></i>
             <h3 style="margin-bottom:12px;font-size:20px;">No chat selected</h3>
             <p style="color:var(--muted);max-width:360px;margin-bottom:24px;line-height:1.6;">Connect with an alumni or student to start a conversation. Chat is enabled after your connection request is accepted.</p>
-            <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
-                <a class="btn" href="{% url 'alumni_directory' %}"><i class="ph ph-magnifying-glass"></i> Browse Alumni</a>
-                <a class="btn ghost" href="{% url 'connection_requests' %}"><i class="ph ph-users"></i> View Connections</a>
-            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;"><a class="btn" href="{% url 'alumni_directory' %}"><i class="ph ph-magnifying-glass"></i> Browse Alumni</a><a class="btn ghost" href="{% url 'connection_requests' %}"><i class="ph ph-users"></i> View Connections</a></div>
         </div>
         {% endif %}
     </section>

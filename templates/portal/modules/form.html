@@ -1,23 +1,15 @@
 {% extends 'portal/base.html' %}
 {% block title %}{{ title }} — AlumniBridge{% endblock %}
 {% block content %}
-<div class="page-head">
-    <span>Form</span>
-    <h1>{{ title }}</h1>
-</div>
-<form class="form-card wide-card" method="post" enctype="multipart/form-data" novalidate>
-    {% csrf_token %}
+<div class="page-head"><span>Form</span><h1>{{ title }}</h1></div>
+<form class="form-card wide-card" method="post" enctype="multipart/form-data" novalidate>{% csrf_token %}
     {% if form.non_field_errors %}
-    <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:12px;padding:14px 18px;margin-bottom:20px;color:#fca5a5;">
-        {% for err in form.non_field_errors %}<p style="margin:0;">{{ err }}</p>{% endfor %}
-    </div>
+    <div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);border-radius:12px;padding:14px 18px;margin-bottom:20px;color:var(--danger);">{% for err in form.non_field_errors %}<p style="margin:0;">{{ err }}</p>{% endfor %}</div>
     {% endif %}
     <div class="form-grid">
         {% for field in form %}
         <div style="margin-bottom:16px;">
-            <label for="{{ field.id_for_label }}" style="display:block;font-weight:700;margin-bottom:6px;font-size:14px;">
-                {{ field.label }}{% if field.field.required %} <span style="color:var(--danger);">*</span>{% endif %}
-            </label>
+            <label for="{{ field.id_for_label }}" style="display:block;font-weight:700;margin-bottom:6px;font-size:14px;">{{ field.label }}{% if field.field.required %} <span style="color:var(--danger);">*</span>{% endif %}</label>
             {{ field }}
             {% if field.help_text %}<p style="font-size:12px;color:var(--muted);margin-top:4px;">{{ field.help_text }}</p>{% endif %}
             {% if field.errors %}<ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>{% endif %}
