@@ -1,0 +1,47 @@
+{% extends 'portal/base.html' %}
+{% block title %}Notifications — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Activity</span>
+    <h1>Notifications</h1>
+    <form method="post" style="display:inline;" id="markAllForm">
+        {% csrf_token %}
+        <input type="hidden" name="mark_read" value="1">
+        <button class="btn ghost" type="submit">✓ Mark All Read</button>
+    </form>
+</div>
+
+{% if notifications %}
+<div style="display:flex;flex-direction:column;gap:10px;">
+    {% for n in notifications %}
+    <div class="panel" style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;{% if not n.is_read %}border-left:3px solid var(--primary);{% endif %}padding:14px 18px;">
+        <div style="flex:1;min-width:0;">
+            {% if not n.is_read %}<div style="width:8px;height:8px;border-radius:50%;background:var(--primary);display:inline-block;margin-right:8px;vertical-align:middle;flex-shrink:0;"></div>{% endif %}
+            <strong style="font-size:15px;{% if not n.is_read %}color:var(--text);{% else %}color:var(--muted);{% endif %}">{{ n.title }}</strong>
+            <p style="font-size:13px;color:var(--muted);margin:4px 0 0;line-height:1.6;">{{ n.message }}</p>
+        </div>
+        <div style="text-align:right;flex-shrink:0;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px;white-space:nowrap;">{{ n.created_at|date:"d M, H:i" }}</div>
+            <div style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;">
+                {% if n.link %}
+                <a class="btn small ghost" href="{{ n.link }}">View →</a>
+                {% endif %}
+                {% if not n.is_read %}
+                <form method="post" action="{% url 'mark_notification_read' n.id %}" class="inline-form">{% csrf_token %}
+                    <button class="btn small" type="submit" style="font-size:11px;padding:4px 10px;">Mark Read</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% include 'portal/partials/pagination.html' with page_obj=notifications %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🔔</div>
+    <h3>All Caught Up!</h3>
+    <p>You have no notifications right now. We'll let you know when something happens.</p>
+</div>
+{% endif %}
+{% endblock %}

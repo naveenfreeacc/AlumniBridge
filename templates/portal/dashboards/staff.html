@@ -1,0 +1,60 @@
+{% extends 'portal/base.html' %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><span>Staff Dashboard</span><h1>Manage department communication, approvals, events and resources.</h1></div>
+<div class="cards four">
+    <div class="card metric kpi-card">
+        <i class="ph ph-student" style="font-size: 24px; color: var(--primary); margin-bottom: 8px;"></i>
+        <b class="kpi-value">{{ students_count }}</b>
+        <span class="kpi-label">Students</span>
+    </div>
+    <div class="card metric kpi-card">
+        <i class="ph ph-graduation-cap" style="font-size: 24px; color: var(--secondary); margin-bottom: 8px;"></i>
+        <b class="kpi-value">{{ alumni_count }}</b>
+        <span class="kpi-label">Alumni</span>
+    </div>
+    <div class="card metric kpi-card">
+        <i class="ph ph-user-circle-plus" style="font-size: 24px; color: var(--success); margin-bottom: 8px;"></i>
+        <b class="kpi-value">{{ pending_users|length }}</b>
+        <span class="kpi-label">Pending Users</span>
+    </div>
+    <div class="card metric kpi-card">
+        <i class="ph ph-folder" style="font-size: 24px; color: var(--primary); margin-bottom: 8px;"></i>
+        <b class="kpi-value">{{ resources|length }}</b>
+        <span class="kpi-label">Resources</span>
+    </div>
+</div>
+<div class="grid-2">
+    <section class="panel">
+        <h2>Pending Approvals</h2>
+        <div style="margin-top: 16px;">
+            {% for p in pending_users %}
+            <div class="list-row">
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <i class="ph ph-user-circle" style="font-size: 32px; color: var(--muted);"></i>
+                    <div>
+                        <b>{{ p.full_name }}</b>
+                        <p class="muted" style="margin: 0; font-size: 13px;">{{ p.role }} &middot; {{ p.register_number }}</p>
+                    </div>
+                </div>
+                <a class="btn small" href="{% url 'approve_user' p.id 'approved' %}">Approve</a>
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">✅</div>
+                <h4>All caught up</h4>
+                <p>No accounts waiting for approval.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    <section class="panel">
+        <h2>Create</h2>
+        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 12px;">
+            <a class="btn" style="width: 100%; justify-content: flex-start; gap: 12px;" href="{% url 'announcement_create' %}"><i class="ph ph-megaphone" style="font-size: 20px;"></i> Announcement</a>
+            <a class="btn ghost" style="width: 100%; justify-content: flex-start; gap: 12px;" href="{% url 'event_create' %}"><i class="ph ph-calendar-plus" style="font-size: 20px;"></i> Event</a>
+            <a class="btn ghost" style="width: 100%; justify-content: flex-start; gap: 12px;" href="{% url 'resource_create' %}"><i class="ph ph-file-plus" style="font-size: 20px;"></i> Resource</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

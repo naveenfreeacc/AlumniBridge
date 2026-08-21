@@ -1,0 +1,52 @@
+{% extends 'portal/base.html' %}
+{% block title %}Announcements — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Announcements</span>
+    <h1>Department Updates</h1>
+    {% if user.profile.role == 'staff' or user.profile.role == 'admin' %}
+    <div style="margin-top:12px;">
+        <a class="btn" href="{% url 'announcement_create' %}">+ Post Announcement</a>
+    </div>
+    {% endif %}
+</div>
+
+{% if announcements %}
+<div style="display:flex;flex-direction:column;gap:16px;">
+    {% for a in announcements %}
+    <div class="panel" style="position:relative;border-left:4px solid {% if a.priority == 'urgent' %}var(--danger){% elif a.priority == 'important' %}#f59e0b{% else %}var(--secondary){% endif %};">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <div>
+                {% if a.priority == 'urgent' %}
+                    <span class="pill urgent" style="margin-right:8px;">🚨 Urgent</span>
+                {% elif a.priority == 'important' %}
+                    <span class="pill important" style="margin-right:8px;">⚠ Important</span>
+                {% else %}
+                    <span class="pill" style="margin-right:8px;">ℹ Info</span>
+                {% endif %}
+                {% if a.target_role %}<span class="chip">For: {{ a.target_role|capfirst }}</span>{% endif %}
+            </div>
+            <span style="font-size:12px;color:var(--muted);">{{ a.created_at|date:"d M Y, H:i" }}{% if a.posted_by %} · by {{ a.posted_by.get_full_name|default:a.posted_by.username }}{% endif %}</span>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:18px;">{{ a.title }}</h3>
+        <p style="color:var(--muted);margin:0;line-height:1.6;">{{ a.body }}</p>
+        {% if user == a.posted_by or user.profile.role in 'staff admin' %}
+        <div class="card-actions" style="margin-top:12px;">
+            <a class="btn small ghost" href="{% url 'announcement_edit' a.id %}">Edit</a>
+            <form method="post" action="{% url 'announcement_delete' a.id %}" onsubmit="return confirm('Delete this announcement?')" class="inline-form">{% csrf_token %}
+                <button class="btn small danger" type="submit">Delete</button>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% include 'portal/partials/pagination.html' with page_obj=announcements %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📢</div>
+    <h3>No Announcements Yet</h3>
+    <p>Official department announcements will appear here. Check back soon!</p>
+</div>
+{% endif %}
+{% endblock %}

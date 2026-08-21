@@ -1,0 +1,8 @@
+{% extends 'portal/base.html' %}
+{% block content %}
+<div class="center-card glass">
+    <h1>{{ status }}</h1>
+    <p>{{ message }}</p>
+    <a class="btn" href="{% url 'logout' %}">Logout</a>
+</div>
+{% endblock %}

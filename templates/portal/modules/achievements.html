@@ -1,0 +1,39 @@
+{% extends 'portal/base.html' %}
+{% block title %}Achievement Wall — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Network</span>
+    <h1>Achievement Wall</h1>
+    <p>Celebrating student, alumni and staff milestones and success stories.</p>
+</div>
+
+{% if achievements %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;">
+    {% for a in achievements %}
+    <a href="{% if a.owner %}{% url 'public_profile' a.owner.username %}{% else %}#{% endif %}" class="card panel" style="position:relative;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit;transition:transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='var(--shadow)';" onmouseout="this.style.transform='none';this.style.boxShadow='none';">
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--primary),var(--secondary));"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;">
+            <span class="pill" style="background:rgba(34,169,214,0.1);color:var(--primary);font-size:11px;font-weight:700;"><i class="ph ph-trophy"></i> {{ a.get_achievement_type_display }}</span>
+            <span style="font-size:11px;color:var(--muted);font-weight:500;">{{ a.achievement_date|date:"d M Y" }}</span>
+        </div>
+        {% if a.image %}
+        <img src="{{ a.image.url }}" alt="{{ a.title }}" style="width:100%;height:160px;object-fit:cover;border-radius:12px;margin-bottom:16px;box-shadow:var(--shadow);" loading="lazy">
+        {% else %}
+        <div style="width:100%;height:160px;border-radius:12px;background:linear-gradient(135deg, rgba(34,169,214,0.15), rgba(79,124,255,0.15));display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--primary);margin-bottom:16px;box-shadow:inset 0 0 0 1px rgba(34,169,214,0.2);">
+            <i class="ph ph-star" style="font-size:48px;opacity:0.8;margin-bottom:8px;"></i>
+        </div>
+        {% endif %}
+        <h3 style="margin:0 0 8px;font-size:18px;line-height:1.4;">{{ a.title }}</h3>
+        {% if a.owner %}<p style="font-size:13px;color:var(--secondary);font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;"><i class="ph ph-user"></i> {{ a.owner.get_full_name|default:a.owner.username }}</p>{% endif %}
+        <p style="font-size:14px;color:var(--muted);margin:0;line-height:1.6;flex:1;">{{ a.description|truncatechars:120 }}</p>
+    </a>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state card panel" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 24px;text-align:center;">
+    <i class="ph ph-medal" style="font-size:64px;color:var(--muted);margin-bottom:16px;"></i>
+    <h3 style="margin-bottom:8px;font-size:20px;">No Achievements Yet</h3>
+    <p style="color:var(--muted);">Milestones, awards and success stories from our community will appear here.</p>
+</div>
+{% endif %}
+{% endblock %}

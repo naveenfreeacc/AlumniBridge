@@ -1,0 +1,472 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AlumniBridge{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'portal/css/styles.css' %}?v=gitfinal1">
+    <link rel="stylesheet" href="{% static 'portal/css/premium.css' %}?v=premium1">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <style>
+        /* Base Sidebar Layout & Typography */
+        .sidebar {
+            padding: 20px !important;
+        }
+        .sidebar a {
+            padding: 12px 14px !important;
+            border-radius: 12px !important;
+            display: flex !important;
+            align-items: center;
+            gap: 12px;
+            font-weight: 600 !important;
+            font-size: 14px !important;
+            margin-bottom: 4px !important;
+            transition: all 0.2s;
+            position: relative;
+        }
+        .sidebar a i {
+            font-size: 20px;
+            transition: all 0.2s;
+        }
+        .sidebar a.active::after {
+            content: '';
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+        }
+        .sidebar-category {
+            margin-bottom: 8px;
+        }
+        .sidebar-group-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: transparent;
+            border: none;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 10px 12px;
+            cursor: pointer;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        .sidebar-group-btn i {
+            font-size: 16px;
+        }
+        .sidebar-group-btn .caret {
+            transition: transform 0.2s;
+            margin-left: auto;
+        }
+        .sidebar-category.expanded .caret {
+            transform: rotate(180deg);
+        }
+        .sidebar-sub-items {
+            display: none;
+            padding-left: 14px;
+            margin-top: 4px;
+        }
+        .sidebar-category.expanded .sidebar-sub-items {
+            display: block;
+        }
+        .sidebar-group-btn:hover {
+            background: var(--card);
+            color: var(--text);
+        }
+
+        /* Light Theme Colors */
+        html[data-theme="light"] body {
+            background: #F4F7FE !important;
+        }
+        html[data-theme="light"] .aurora {
+            display: none !important;
+        }
+        html[data-theme="light"] .sidebar {
+            background: #ffffff !important;
+            border-right: 1px solid #eef2f6 !important;
+        }
+        html[data-theme="light"] .sidebar a {
+            color: #475569 !important;
+        }
+        html[data-theme="light"] .sidebar a i {
+            color: #94a3b8;
+        }
+        html[data-theme="light"] .sidebar a:hover {
+            background: #f8fafc !important;
+            color: #0f172a !important;
+        }
+        html[data-theme="light"] .sidebar a:hover i {
+            color: #64748b;
+        }
+        html[data-theme="light"] .sidebar a.active {
+            background: #E5F4F9 !important;
+            color: #0096B4 !important;
+        }
+        html[data-theme="light"] .sidebar a.active i {
+            color: #0096B4 !important;
+        }
+        html[data-theme="light"] .sidebar a.active::after {
+            background: #0096B4;
+        }
+        html[data-theme="light"] .sidebar-group {
+            color: #94a3b8;
+        }
+
+        /* Dark Theme Colors */
+        html[data-theme="dark"] .sidebar a {
+            color: #9fb0c7 !important;
+        }
+        html[data-theme="dark"] .sidebar a i {
+            color: #64748b;
+        }
+        html[data-theme="dark"] .sidebar a:hover {
+            background: rgba(255,255,255,0.06) !important;
+            color: #ffffff !important;
+        }
+        html[data-theme="dark"] .sidebar a:hover i {
+            color: #9fb0c7;
+        }
+        html[data-theme="dark"] .sidebar a.active {
+            background: rgba(34, 211, 238, 0.15) !important;
+            color: #22d3ee !important;
+        }
+        html[data-theme="dark"] .sidebar a.active i {
+            color: #22d3ee !important;
+        }
+        html[data-theme="dark"] .sidebar a.active::after {
+            background: #22d3ee;
+        }
+        html[data-theme="dark"] .sidebar-group {
+            color: #64748b;
+        }
+    </style>
+
+<link rel="icon" type="image/x-icon" href="{% static 'portal/img/favicon.ico' %}?v=gitfinal1">
+<link rel="icon" type="image/png" sizes="32x32" href="{% static 'portal/img/favicon-32.png' %}?v=gitfinal1">
+<link rel="apple-touch-icon" sizes="180x180" href="{% static 'portal/img/apple-touch-icon.png' %}?v=gitfinal1">
+<link rel="manifest" href="{% static 'portal/manifest.webmanifest' %}?v=gitfinal1">
+<meta name="theme-color" content="#071426">
+<meta name="application-name" content="AlumniBridge">
+<meta name="apple-mobile-web-app-title" content="AlumniBridge">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<style>
+/* Premium iPhone-style Toast */
+#abToastContainer {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-150%);
+    background: rgba(10, 10, 10, 0.85);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 40px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+    z-index: 99999;
+    opacity: 0;
+    transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.6s ease;
+    cursor: pointer;
+    min-width: 320px;
+    max-width: 90vw;
+}
+#abToastContainer.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+#abToastContainer:hover {
+    transform: translateX(-50%) translateY(0) scale(1.02);
+}
+.toast-icon { font-size: 24px; }
+.toast-content { display: flex; flex-direction: column; }
+.toast-title { font-weight: 800; font-size: 14px; }
+.toast-desc { font-size: 12px; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; }
+</style>
+
+</head>
+<body class="role-{{ user.profile.role|default:'guest' }}">
+    <div id="abToastContainer" onclick="if(this.dataset.url) window.location.href=this.dataset.url">
+        <div class="toast-icon" id="toastIcon">🔔</div>
+        <div class="toast-content">
+            <div class="toast-title" id="toastTitle">Notification</div>
+            <div class="toast-desc" id="toastDesc">You have a new alert.</div>
+        </div>
+    </div>
+    <div class="aurora"></div>
+    <header class="topbar">
+        <div style="display: flex; align-items: center;">
+            {% if user.is_authenticated %}
+            <button id="sidebarToggle" class="sidebar-toggle" aria-label="Toggle Sidebar" style="background:transparent;border:none;color:var(--text);font-size:24px;cursor:pointer;margin-right:16px;">
+                <i class="ph ph-list"></i>
+            </button>
+            {% endif %}
+            <a class="brand final-fast-logo" href="{% url 'home' %}">
+                <img src="{% static 'portal/img/icon-192.png' %}" width="36" height="36" alt="AlumniBridge Logo">
+                <span style="font-size: 20px;">AlumniBridge</span>
+            </a>
+        </div>
+        
+        {% if user.is_authenticated %}
+        <div style="flex: 1; padding: 0 24px; display: flex; align-items: center; color: var(--muted); font-size: 14px; font-weight: 500;">
+            <i class="ph ph-house" style="margin-right: 8px; font-size: 16px;"></i>
+            <span>Dashboard</span>
+            <span style="margin: 0 8px;">/</span>
+            <span style="color: var(--text);">Overview</span>
+        </div>
+        {% endif %}
+
+        <nav class="nav-links" style="display: flex; align-items: center; gap: 16px;">
+            {% if user.is_authenticated %}
+                <button id="cmdkTrigger" class="cmdk-trigger" style="background: var(--card2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; color: var(--muted); cursor: pointer; display: flex; align-items: center; gap: 8px;" type="button" title="Search pages">
+                    <i class="ph ph-magnifying-glass"></i> <span class="cmdk-label">Search...</span> <kbd style="background: var(--card); padding: 2px 6px; border-radius: 4px; font-size: 11px;">Ctrl K</kbd>
+                </button>
+                <span style="position:relative;display:inline-flex">
+                    <button id="notifBell" class="notif-bell" style="background: transparent; border: none; font-size: 24px; color: var(--muted); cursor: pointer; position: relative;" type="button" title="Notifications" data-url="{% url 'notifications' %}">
+                        <i class="ph ph-bell"></i>
+                        {% if unread_notifications %}<span id="notifBadge" class="notif-badge" style="position: absolute; top: -4px; right: -4px; background: var(--danger); color: white; border-radius: 50%; width: 18px; height: 18px; font-size: 11px; display: flex; align-items: center; justify-content: center;">{{ unread_notifications }}</span>{% else %}<span id="notifBadge" class="notif-badge" style="display:none">0</span>{% endif %}
+                    </button>
+                    <div id="notifPanel" class="notif-panel" data-csrf="{{ csrf_token }}" data-read-url-template="{% url 'mark_notification_read' 0 %}">
+                        <div class="notif-panel-head"><span>Notifications</span><button type="button" class="notif-mark-all">Mark all read</button></div>
+                        <div class="notif-panel-body"><div class="notif-item"><p>Loading…</p></div></div>
+                        <div class="notif-panel-foot"><a href="{% url 'notifications' %}">View all</a></div>
+                    </div>
+                </span>
+                
+                <button class="theme-toggle" type="button" onclick="toggleTheme()" style="background: transparent; border: none; font-size: 24px; color: var(--muted); cursor: pointer;">
+                    <i class="ph ph-moon"></i>
+                </button>
+                
+                <a href="{% url 'profile' %}" class="top-profile-link" title="My Profile" style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: var(--primary); color: white; font-weight: bold;">
+                    {% if user.profile.photo %}
+                        <img src="{{ user.profile.photo.url }}" alt="Profile" class="top-avatar" style="width: 100%; height: 100%; object-fit: cover;" onerror="this.outerHTML='<div class=\'top-avatar\'>{{ user.first_name|default:user.username|make_list|first|upper }}</div>'">
+                    {% else %}
+                        <div class="top-avatar" style="display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;">{{ user.first_name|default:user.username|make_list|first|upper }}</div>
+                    {% endif %}
+                </a>
+                <form method="post" action="{% url 'logout' %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button class="btn ghost small" type="submit" style="padding: 6px 12px; border-radius: 8px;">
+                        <i class="ph ph-sign-out" style="font-size: 16px;"></i> Logout
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'alumni_directory' %}">Alumni</a>
+                <a href="{% url 'login' %}">Login</a>
+                <a class="btn" href="{% url 'register' %}">Join Now</a>
+                <button class="theme-toggle" type="button" onclick="toggleTheme()" style="background: transparent; border: none; font-size: 24px; color: var(--muted); cursor: pointer;">
+                    <i class="ph ph-moon"></i>
+                </button>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% if user.is_authenticated %}
+    <div id="cmdkOverlay" class="cmdk-overlay">
+        <div class="cmdk-modal">
+            <input id="cmdkInput" class="cmdk-input" type="text" placeholder="Jump to a page… (Dashboard, Jobs, Mentorship, Chat…)" autocomplete="off">
+            <div id="cmdkList" class="cmdk-list"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+    <aside class="sidebar">
+        
+        <div class="sidebar-category">
+            <button class="sidebar-group-btn" onclick="this.parentElement.classList.toggle('expanded')">
+                <i class="ph ph-squares-four"></i> MAIN <i class="ph ph-caret-down caret"></i>
+            </button>
+            <div class="sidebar-sub-items">
+                <a href="{% url 'dashboard' %}">Dashboard</a>
+            </div>
+        </div>
+
+        <div class="sidebar-category expanded">
+            <button class="sidebar-group-btn" onclick="this.parentElement.classList.toggle('expanded')">
+                <i class="ph ph-users"></i> PEOPLE <i class="ph ph-caret-down caret"></i>
+            </button>
+            <div class="sidebar-sub-items">
+                <a href="{% url 'profile' %}">Profile</a>
+                <a href="{% url 'digital_id' %}">Digital ID</a>
+                <a href="{% url 'connection_requests' %}">Connections</a>
+                <a href="{% url 'alumni_directory' %}">Alumni</a>
+                <a href="{% url 'student_directory' %}">Students</a>
+                <a href="{% url 'staff_directory' %}">Staff</a>
+            </div>
+        </div>
+        
+        <div class="sidebar-category">
+            <button class="sidebar-group-btn" onclick="this.parentElement.classList.toggle('expanded')">
+                <i class="ph ph-briefcase"></i> CAREER <i class="ph ph-caret-down caret"></i>
+            </button>
+            <div class="sidebar-sub-items">
+                <a href="{% url 'jobs' %}">Jobs</a>
+                <a href="{% url 'referrals' %}">Referrals</a>
+                <a href="{% url 'mentorship' %}">Mentorship</a>
+                <a href="{% url 'resume_review' %}">Resume Review</a>
+                <a href="{% url 'mock_interview' %}">Mock Interview</a>
+                <a href="{% url 'career_ai' %}">AI Roadmap</a>
+                <a href="{% url 'achievements' %}">Achievements</a>
+            </div>
+        </div>
+        
+        <div class="sidebar-category">
+            <button class="sidebar-group-btn" onclick="this.parentElement.classList.toggle('expanded')">
+                <i class="ph ph-chats-circle"></i> COMMUNITY <i class="ph ph-caret-down caret"></i>
+            </button>
+            <div class="sidebar-sub-items">
+                <a href="{% url 'events' %}">Events</a>
+                <a href="{% url 'announcements' %}">Announcements</a>
+                <a href="{% url 'resources' %}">Resources</a>
+                <a href="{% url 'forum' %}">Forum</a>
+                <a href="{% url 'chat' %}">Chat</a>
+            </div>
+        </div>
+        
+        <div class="sidebar-category">
+            <button class="sidebar-group-btn" onclick="this.parentElement.classList.toggle('expanded')">
+                <i class="ph ph-buildings"></i> NETWORK <i class="ph ph-caret-down caret"></i>
+            </button>
+            <div class="sidebar-sub-items">
+                <a href="{% url 'company_network' %}">Company Network</a>
+                <a href="{% url 'reports' %}">Reports</a>
+            </div>
+        </div>
+        
+        {% if user.profile.role == 'admin' or user.profile.role == 'staff' %}
+        <div class="sidebar-category">
+            <button class="sidebar-group-btn" onclick="this.parentElement.classList.toggle('expanded')">
+                <i class="ph ph-shield-check"></i> ADMIN <i class="ph ph-caret-down caret"></i>
+            </button>
+            <div class="sidebar-sub-items">
+                <a href="{% url 'approvals' %}">Approvals</a>
+                <a href="{% url 'complaints_admin' %}">Complaints</a>
+                <a href="{% url 'import_users_csv' %}">CSV Import</a>
+                {% if user.profile.role == 'admin' %}
+                <a href="{% url 'users_admin' %}">Manage Users</a>
+                <a href="{% url 'admin_logs' %}">Logs</a>
+                <a href="/django-admin/" target="_blank">Django Admin ↗</a>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="sidebar-category">
+            <button class="sidebar-group-btn" onclick="this.parentElement.classList.toggle('expanded')">
+                <i class="ph ph-gear"></i> SETTINGS <i class="ph ph-caret-down caret"></i>
+            </button>
+            <div class="sidebar-sub-items">
+                <a href="{% url 'settings' %}">Settings</a>
+            </div>
+        </div>
+    </aside>
+    {% endif %}
+
+    <main class="{% if user.is_authenticated %}main with-sidebar{% else %}main{% endif %}">
+        {% if messages %}
+            <div class="toast-area">
+                {% for message in messages %}<div class="toast {{ message.tags }}">{{ message }}</div>{% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <script src="{% static 'portal/js/app.js' %}"></script>
+    <script src="{% static 'portal/js/premium.js' %}"></script>
+
+    <div id="abChatRoot" data-ask-url="{% url 'chatbot_ask' %}" data-csrf="{{ csrf_token }}">
+        <button id="abChatFab" class="ab-chat-fab" type="button" aria-label="Open AlumniBridge Assistant" aria-expanded="false" style="display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 50%; background: var(--primary); color: white; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: none; font-size: 28px; cursor: pointer;">
+            <i class="ph ph-chat-teardrop-dots"></i>
+        </button>
+        <section id="abChatWindow" class="ab-chat-window" aria-label="AlumniBridge Assistant" aria-hidden="true">
+            <header class="ab-chat-head">
+                <div><strong>AlumniBridge Assistant</strong><small>English &bull; தமிழ் &bull; Thanglish</small></div>
+                <button id="abChatClose" class="ab-chat-close" type="button" aria-label="Close AlumniBridge Assistant">×</button>
+            </header>
+            <div class="ab-chat-langs">
+                <button type="button" class="ab-lang-btn active" data-lang="en">English</button>
+                <button type="button" class="ab-lang-btn" data-lang="ta">தமிழ்</button>
+                <button type="button" class="ab-lang-btn" data-lang="tn">Thanglish</button>
+            </div>
+            <div id="abChatBody" class="ab-chat-body" aria-live="polite"></div>
+            <form id="abChatForm" class="ab-chat-foot">
+                <button id="abVoiceToggle" class="ab-voice-toggle" type="button" aria-pressed="false" title="Turn voice off">Voice OFF</button>
+                <button id="abMicBtn" class="ab-mic-btn" type="button" title="Speak your question" aria-label="Speak your question">🎙</button>
+                <input id="abChatInput" type="text" autocomplete="off" placeholder="Type your question..." required>
+                <button class="ab-send-btn" type="submit" title="Send">➤</button>
+            </form>
+        </section>
+    </div>
+    {% include 'portal/chatbot_script.html' %}
+
+<script id="ab-fast-image-loader">
+(function(){function opt(){document.querySelectorAll("img").forEach(function(img){if(!img.hasAttribute("loading")) img.setAttribute("loading","lazy"); if(!img.hasAttribute("decoding")) img.setAttribute("decoding","async");}); var brand=document.querySelector(".brand img"); if(brand){brand.setAttribute("loading","eager"); brand.setAttribute("fetchpriority","high");}} if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded", opt);} else {opt();}})();
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const sidebar = document.querySelector('.sidebar');
+    if (sidebar) {
+        const scrollPos = sessionStorage.getItem('sidebarScroll');
+        if (scrollPos) sidebar.scrollTop = scrollPos;
+        sidebar.addEventListener('scroll', () => {
+            sessionStorage.setItem('sidebarScroll', sidebar.scrollTop);
+        });
+    }
+    
+    // Auto-set active state based on current URL
+    const currentPath = window.location.pathname;
+    if (sidebar) {
+        const sidebarLinks = sidebar.querySelectorAll('.sidebar-sub-items a');
+        sidebarLinks.forEach(link => {
+            if (link.getAttribute('href') === currentPath) {
+                link.classList.add('active');
+                const parentCategory = link.closest('.sidebar-category');
+                if (parentCategory) {
+                    parentCategory.classList.add('expanded');
+                }
+                // Auto-scroll sidebar so active item is visible if not using saved scroll pos
+                if (!sessionStorage.getItem('sidebarScroll')) {
+                    link.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        });
+    }
+
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    if (sidebarToggle) {
+        sidebarToggle.addEventListener('click', function() {
+            document.body.classList.toggle('sidebar-collapsed');
+        });
+    }
+});
+
+window.showPremiumToast = function(title, desc, url, icon = '🔔') {
+    const toast = document.getElementById('abToastContainer');
+    document.getElementById('toastTitle').innerText = title;
+    document.getElementById('toastDesc').innerText = desc;
+    document.getElementById('toastIcon').innerText = icon;
+    toast.dataset.url = url || '/notifications/';
+    
+    toast.classList.add('show');
+    
+    // Auto hide after 4 seconds
+    setTimeout(() => {
+        toast.classList.remove('show');
+    }, 4000);
+};
+</script>
+</body>
+</html>

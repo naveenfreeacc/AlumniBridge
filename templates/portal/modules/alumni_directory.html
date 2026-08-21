@@ -1,0 +1,127 @@
+{% extends 'portal/base.html' %}
+{% block title %}Alumni Directory — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Network</span>
+    <h1>Alumni Directory</h1>
+    <p>Search and connect with verified alumni across the globe.</p>
+</div>
+
+<!-- Filters -->
+<form class="panel" method="get" style="margin-bottom:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+    <div style="flex:1;min-width:140px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Search</label>
+        <input name="q" value="{{ q }}" placeholder="Name, company, role" style="width:100%;">
+    </div>
+    <div style="flex:1;min-width:140px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Company</label>
+        <input name="company" value="{{ company }}" placeholder="e.g. Zoho" style="width:100%;">
+    </div>
+    <div style="flex:1;min-width:120px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Role / Skill</label>
+        <input name="skill" value="{{ skill }}" placeholder="Skill or Role" style="width:100%;">
+    </div>
+    <div style="flex:1;min-width:100px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Batch</label>
+        <input name="batch" value="{{ batch }}" placeholder="e.g. 2023" style="width:100%;">
+    </div>
+    <div style="flex:1;min-width:120px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Location</label>
+        <input name="location" value="{{ location }}" placeholder="City" style="width:100%;">
+    </div>
+    <div style="flex:1;min-width:130px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Mentor Available</label>
+        <select name="mentor" style="width:100%;">
+            <option value="">Any</option>
+            <option value="yes" {% if mentor == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+    </div>
+    <div style="flex:1;min-width:130px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Referral Available</label>
+        <select name="referral" style="width:100%;">
+            <option value="">Any</option>
+            <option value="yes" {% if referral == 'yes' %}selected{% endif %}>Yes</option>
+        </select>
+    </div>
+    <div style="flex:1;min-width:130px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Sort By</label>
+        <select name="sort" style="width:100%;">
+            <option value="rating">Mentor Rating</option>
+            <option value="experience" {% if sort == 'experience' %}selected{% endif %}>Experience</option>
+            <option value="views" {% if sort == 'views' %}selected{% endif %}>Profile Views</option>
+            <option value="name" {% if sort == 'name' %}selected{% endif %}>Name</option>
+        </select>
+    </div>
+    <div>
+        <button class="btn" type="submit" style="height:38px;">Search</button>
+    </div>
+</form>
+
+<!-- Alumni Grid -->
+{% if profiles %}
+<div class="cards three">
+    {% for p in profiles %}
+    <div class="card premium-alumni-card" style="display:flex;flex-direction:column;">
+        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
+            {% if p.photo %}
+            <img class="avatar profile-img" src="{{ p.photo.url }}" alt="{{ p.full_name }}" style="width:48px;height:48px;{% if p.approval_status == 'verified' %}border:2px solid #22c55e;{% endif %}flex-shrink:0;">
+            {% else %}
+            <div class="avatar" style="width:48px;height:48px;font-size:20px;{% if p.approval_status == 'verified' %}border:2px solid #22c55e;{% endif %}flex-shrink:0;">{{ p.full_name|slice:':1'|upper }}</div>
+            {% endif %}
+            <div style="min-width:0;flex:1;">
+                <h3 style="margin:0 0 2px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    {{ p.full_name }} {% if p.approval_status == 'verified' %}<span style="color:#22c55e;font-size:14px;" title="Verified Alumni">✓</span>{% endif %}
+                </h3>
+                <div style="font-size:13px;color:var(--secondary);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ p.job_role|default:'Role not updated' }}</div>
+            </div>
+        </div>
+        
+        <div style="flex:1;">
+            <p style="font-size:13px;margin:0 0 6px;"><strong>{{ p.company|default:'Company not updated' }}</strong> {% if p.location %}· <span style="color:var(--muted);">{{ p.location }}</span>{% endif %}</p>
+            <p style="font-size:12px;color:var(--muted);margin:0 0 12px;">{{ p.get_current_work_status_display }} · {{ p.experience_years }} yrs exp · Batch {{ p.batch|default:p.passed_out_year }}</p>
+            
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+                {% if p.available_for_mentorship %}<span class="pill success-pill" style="font-size:10px;">Mentor Available</span>{% endif %}
+                {% if p.referral_available %}<span class="pill warn-pill" style="font-size:10px;">Referral Available</span>{% endif %}
+                {% if p.mentor_rating > 0 %}<span class="pill" style="font-size:10px;">⭐ {{ p.mentor_rating }}</span>{% endif %}
+            </div>
+            
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px;">
+                {% for skill in p.skills.all|slice:":4" %}
+                <span class="chip" style="font-size:10px;padding:2px 8px;">{{ skill.name }}</span>
+                {% endfor %}
+                {% if p.skills.count > 4 %}<span class="chip" style="font-size:10px;padding:2px 8px;background:transparent;">+{{ p.skills.count|add:"-4" }} more</span>{% endif %}
+            </div>
+        </div>
+        
+        <div class="card-actions" style="margin-top:0;padding-top:12px;border-top:1px solid var(--line);justify-content:space-between;">
+            <div style="display:flex;gap:6px;">
+                <a class="btn small" href="{% url 'public_profile' p.user.username %}">Profile</a>
+                {% if p.linkedin %}<a class="btn small ghost" target="_blank" href="{{ p.linkedin }}" rel="noopener" aria-label="LinkedIn Profile">in</a>{% endif %}
+            </div>
+            {% if p.user != user %}
+            <div>
+                {% if p.user.id in accepted_connection_ids %}
+                    <a class="btn small ghost" href="{% url 'start_private_chat' p.user.username %}">💬 Chat</a>
+                {% elif p.user.id in pending_connection_ids %}
+                    <span class="pill" style="font-size:11px;">Pending</span>
+                {% else %}
+                    <form method="post" action="{% url 'send_connection' p.user.username %}" class="inline-form">{% csrf_token %}
+                        <button class="btn small ghost" type="submit">+ Connect</button>
+                    </form>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% include 'portal/partials/pagination.html' with page_obj=profiles %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🔍</div>
+    <h3>No Alumni Found</h3>
+    <p>We couldn't find any alumni matching your criteria. Try widening your filters (like removing company or batch).</p>
+</div>
+{% endif %}
+{% endblock %}

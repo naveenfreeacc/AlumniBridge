@@ -1,0 +1,58 @@
+{% extends 'portal/base.html' %}
+{% block title %}Resources — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Learning</span>
+    <h1>Study Resources</h1>
+    <p>Notes, PPTs, lab programs, placement materials and roadmaps shared by staff and alumni.</p>
+    <div style="margin-top:12px;">
+        <a class="btn" href="{% url 'resource_create' %}">+ Upload Resource</a>
+    </div>
+</div>
+
+{% if resources %}
+<div class="cards three">
+    {% for r in resources %}
+    <div class="card" style="position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--primary),var(--secondary));"></div>
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+            <span class="pill" style="font-size:11px;">{{ r.get_resource_type_display }}</span>
+            <span style="font-size:11px;color:var(--muted);">{{ r.created_at|date:"d M Y" }}</span>
+        </div>
+        <h3 style="margin:8px 0 6px;font-size:16px;">{{ r.title }}</h3>
+        <p style="font-size:13px;color:var(--secondary);margin-bottom:4px;font-weight:600;">{{ r.subject }}</p>
+        {% if r.semester %}<p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Semester {{ r.semester }}</p>{% endif %}
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">{{ r.description|truncatechars:100 }}</p>
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div style="font-size:12px;color:var(--muted);">
+                ⬇ {{ r.download_count }} downloads
+                {% if r.uploaded_by %} · by {{ r.uploaded_by.get_full_name|default:r.uploaded_by.username }}{% endif %}
+            </div>
+            <div class="card-actions">
+                {% if r.file %}
+                <a class="btn small ghost" href="{{ r.file.url }}" target="_blank" rel="noopener" aria-label="View {{ r.title }}"><i class="ph ph-eye"></i> View</a>
+                <a class="btn small" href="{% url 'resource_download' r.id %}" aria-label="Download {{ r.title }}"><i class="ph ph-download-simple"></i> Download</a>
+                {% elif r.url %}
+                <a class="btn small ghost" href="{{ r.url }}" target="_blank" rel="noopener" aria-label="Open {{ r.title }}"><i class="ph ph-arrow-up-right"></i> Open Link</a>
+                {% endif %}
+                {% if user == r.uploaded_by or user.profile.role == 'staff' or user.profile.role == 'admin' %}
+                <a class="btn small ghost" href="{% url 'resource_edit' r.id %}">Edit</a>
+                <form method="post" action="{% url 'resource_delete' r.id %}" class="inline-form" onsubmit="return confirm('Delete this resource?')">{% csrf_token %}
+                    <button class="btn small danger" type="submit">Delete</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% include 'portal/partials/pagination.html' with page_obj=resources %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">📚</div>
+    <h3>No Resources Yet</h3>
+    <p>Study materials shared by staff and alumni will appear here. Be the first to contribute!</p>
+    <a class="btn" href="{% url 'resource_create' %}">Upload a Resource</a>
+</div>
+{% endif %}
+{% endblock %}

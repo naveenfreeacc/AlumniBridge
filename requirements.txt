@@ -1,0 +1,15 @@
+Django>=5.0,<6.0
+python-dotenv>=1.0.0
+whitenoise>=6.6.0
+Pillow>=10.0.0
+qrcode[pil]>=7.4.2
+reportlab>=4.0.0
+openpyxl>=3.1.0
+dj-database-url>=2.1.0
+gunicorn>=21.2.0
+psycopg2-binary>=2.9.9
+
+# Optional: stronger password hashing. If installed, settings.py switches
+# PASSWORD_HASHERS to use Argon2 automatically; if not installed, it falls
+# back to Django's PBKDF2-SHA256 default with no code changes needed.
+# argon2-cffi>=23.1.0

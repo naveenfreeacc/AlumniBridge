@@ -1,0 +1,79 @@
+{% extends 'portal/base.html' %}
+{% block title %}Activity Logs — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Admin Security</span>
+    <h1>Activity &amp; Login Logs</h1>
+    <p>Full audit trail of user logins and system activity.</p>
+</div>
+
+<!-- Login Logs -->
+<section class="panel" style="margin-bottom:28px;overflow-x:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;">🔐 Login History</h3>
+        <span style="font-size:12px;color:var(--muted);">Most recent first</span>
+    </div>
+    <table class="premium-table">
+        <thead>
+            <tr>
+                <th>User / Email</th>
+                <th>IP Address</th>
+                <th>Status</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for l in login_logs %}
+        <tr>
+            <td style="font-size:13px;">{{ l.email }}</td>
+            <td style="font-family:monospace;font-size:12px;color:var(--muted);">{{ l.ip_address }}</td>
+            <td>
+                {% if l.success %}
+                    <span class="pill success-pill" style="font-size:11px;">✓ Success</span>
+                {% else %}
+                    <span class="pill" style="background:rgba(239,68,68,0.12);color:#fca5a5;font-size:11px;">✕ Failed</span>
+                {% endif %}
+            </td>
+            <td style="font-size:12px;color:var(--muted);white-space:nowrap;">{{ l.created_at|date:"d M Y, H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">No login records found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% include 'portal/partials/pagination.html' with page_obj=login_logs page_query=login_logs_query %}
+
+<!-- Activity Logs -->
+<section class="panel" style="overflow-x:auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+        <h3 style="margin:0;">📋 Activity Logs</h3>
+        <span style="font-size:12px;color:var(--muted);">All user actions across all modules</span>
+    </div>
+    <table class="premium-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Module</th>
+                <th>Action</th>
+                <th>IP</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for l in logs %}
+        <tr>
+            <td style="font-size:13px;font-weight:700;">{{ l.user.get_full_name|default:l.user.username }}</td>
+            <td><span class="pill" style="font-size:11px;">{{ l.module|default:'General' }}</span></td>
+            <td style="font-size:13px;color:var(--muted);">{{ l.action }}</td>
+            <td style="font-family:monospace;font-size:12px;color:var(--muted);">{{ l.ip_address }}</td>
+            <td style="font-size:12px;color:var(--muted);white-space:nowrap;">{{ l.created_at|date:"d M Y, H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">No activity records found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% include 'portal/partials/pagination.html' with page_obj=logs page_query=page_query %}
+{% endblock %}

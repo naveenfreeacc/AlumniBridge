@@ -1,0 +1,55 @@
+{% extends 'portal/base.html' %}
+{% block title %}Approval Center — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Admin</span>
+    <h1>Approval Center</h1>
+    <p>Review and approve new student, alumni, and staff account registrations.</p>
+</div>
+
+{% if profiles %}
+<div style="display:flex;flex-direction:column;gap:14px;">
+    {% for p in profiles %}
+    <div class="panel" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;">
+        <div style="display:flex;align-items:center;gap:14px;flex:1;min-width:0;">
+            <div style="width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--primary),var(--secondary));display:flex;align-items:center;justify-content:center;font-weight:900;color:white;font-size:20px;flex-shrink:0;">
+                {{ p.full_name|slice:':1'|upper }}
+            </div>
+            <div style="min-width:0;">
+                <div style="font-weight:800;font-size:15px;">{{ p.full_name }}</div>
+                <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+                    <span class="pill" style="margin-right:6px;{% if p.role == 'alumni' %}background:rgba(139,92,246,.15);color:#c4b5fd;{% elif p.role == 'staff' %}background:rgba(5,150,105,.15);color:#6ee7b7;{% else %}background:rgba(22,138,173,.15);color:#7dd3fc;{% endif %}">{{ p.get_role_display }}</span>
+                    {{ p.user.email }}
+                    {% if p.register_number %} · {{ p.register_number }}{% endif %}
+                    {% if p.department %} · {{ p.department }}{% endif %}
+                </div>
+                <div style="font-size:11px;color:var(--muted);margin-top:4px;">
+                    Registered {{ p.created_at|date:"d M Y" }}
+                    {% if p.email_verified %} · <span style="color:#22c55e;">✓ Email Verified</span>{% else %} · <span style="color:#f59e0b;">⚠ Email Unverified</span>{% endif %}
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;">
+            <form method="post" action="{% url 'approve_user' p.id 'approved' %}" class="inline-form">{% csrf_token %}
+                <button class="btn small" type="submit" aria-label="Approve {{ p.full_name }}">✓ Approve</button>
+            </form>
+            <form method="post" action="{% url 'approve_user' p.id 'verified' %}" class="inline-form">{% csrf_token %}
+                <button class="btn small ghost" type="submit" aria-label="Verify {{ p.full_name }}">⭐ Verify</button>
+            </form>
+            <form method="post" action="{% url 'approve_user' p.id 'rejected' %}" class="inline-form" onsubmit="return confirm('Reject {{ p.full_name }}?')">{% csrf_token %}
+                <button class="btn small danger" type="submit" aria-label="Reject {{ p.full_name }}">✕ Reject</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% include 'portal/partials/pagination.html' with page_obj=profiles %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">✅</div>
+    <h3>All Caught Up!</h3>
+    <p>No accounts are waiting for approval right now. Great work!</p>
+    <a class="btn ghost" href="{% url 'users_admin' %}">View All Users</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'portal/base.html' %}
+{% block title %}Certificate of Participation — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head" style="text-align:center;margin-bottom:40px;">
+    <span>Achievements</span>
+    <h1>Event Certificate</h1>
+    <div style="display:flex;gap:12px;justify-content:center;margin-top:16px;">
+        <a class="btn" href="{% url 'certificate_download' cert.id %}">📄 Download PDF</a>
+        <a class="btn ghost" href="{% url 'certificate_verify' cert.certificate_id %}">🔗 Verify Authenticity</a>
+    </div>
+</div>
+
+<div style="display:flex;justify-content:center;padding:0 20px 60px;">
+    <!-- Certificate Render Wrapper -->
+    <div class="certificate" style="width:100%;max-width:800px;background:url('https://www.transparenttextures.com/patterns/cubes.png'), linear-gradient(135deg, #0f172a, #1e293b);border:8px double var(--primary);border-radius:12px;padding:60px 40px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.4);position:relative;">
+        
+        <!-- Decorative corners -->
+        <div style="position:absolute;top:20px;left:20px;width:40px;height:40px;border-top:4px solid var(--secondary);border-left:4px solid var(--secondary);"></div>
+        <div style="position:absolute;top:20px;right:20px;width:40px;height:40px;border-top:4px solid var(--secondary);border-right:4px solid var(--secondary);"></div>
+        <div style="position:absolute;bottom:20px;left:20px;width:40px;height:40px;border-bottom:4px solid var(--secondary);border-left:4px solid var(--secondary);"></div>
+        <div style="position:absolute;bottom:20px;right:20px;width:40px;height:40px;border-bottom:4px solid var(--secondary);border-right:4px solid var(--secondary);"></div>
+        
+        <h1 style="font-size:42px;font-family:serif;color:var(--text);letter-spacing:1px;margin-bottom:30px;text-transform:uppercase;">Certificate of Participation</h1>
+        
+        <p style="font-size:18px;color:var(--muted);margin-bottom:20px;font-style:italic;">This certificate is proudly presented to</p>
+        
+        <h2 style="font-size:36px;color:var(--primary);margin-bottom:20px;font-family:serif;border-bottom:1px solid rgba(255,255,255,0.2);display:inline-block;padding:0 40px 10px;">{{ reg.user.get_full_name|default:reg.user.username }}</h2>
+        
+        <p style="font-size:18px;color:var(--muted);margin-bottom:20px;">for successfully participating in</p>
+        
+        <h3 style="font-size:28px;color:var(--text);margin-bottom:16px;">{{ reg.event.title }}</h3>
+        
+        <p style="font-size:16px;color:var(--secondary);margin-bottom:40px;font-weight:600;">Conducted on {{ reg.event.date }} ({{ reg.event.get_event_type_display }})</p>
+        
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:40px;border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;">
+            <div style="text-align:left;">
+                <p style="font-size:12px;color:var(--muted);margin-bottom:4px;"><b>Certificate ID:</b></p>
+                <p style="font-size:14px;color:var(--text);font-family:monospace;">{{ cert.certificate_id }}</p>
+            </div>
+            
+            <!-- QR Placeholder for Verification URL -->
+            <div style="text-align:center;">
+                <div style="width:80px;height:80px;background:white;padding:4px;border-radius:8px;display:inline-block;margin-bottom:8px;">
+                    <img class="qr-img" src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={{ request.scheme }}://{{ request.get_host }}{{ verify_url }}" alt="Verify QR" style="width:100%;height:100%;display:block;">
+                </div>
+                <p style="font-size:10px;color:var(--muted);">Scan to Verify</p>
+            </div>
+            
+            <div style="text-align:right;">
+                <p style="font-size:12px;color:var(--muted);margin-bottom:4px;"><b>Issued By:</b></p>
+                <p style="font-size:14px;color:var(--text);">AlumniBridge Dept.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

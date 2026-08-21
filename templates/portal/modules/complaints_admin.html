@@ -1,0 +1,78 @@
+{% extends 'portal/base.html' %}
+{% block title %}Complaints — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Admin</span>
+    <h1>Complaint Reports</h1>
+    <p>Manage abuse reports and complaints from users.</p>
+</div>
+
+{% if reports %}
+<section class="panel" style="overflow-x:auto;">
+    <table class="premium-table">
+        <thead>
+            <tr>
+                <th>Reporter</th>
+                <th>Reported User</th>
+                <th>Subject &amp; Description</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for r in reports %}
+        <tr>
+            <td style="font-size:13px;font-weight:700;">{{ r.reporter.get_full_name|default:r.reporter.username }}</td>
+            <td style="font-size:13px;">{{ r.reported_user.get_full_name|default:r.reported_user.username|default:'—' }}</td>
+            <td>
+                <strong style="display:block;font-size:14px;">{{ r.subject }}</strong>
+                <span style="color:var(--muted);font-size:12px;">{{ r.description|truncatechars:120 }}</span>
+            </td>
+            <td>
+                {% if r.status == 'open' %}
+                    <span class="pill warn-pill">Open</span>
+                {% elif r.status == 'reviewing' %}
+                    <span class="pill" style="background:rgba(34,211,238,.1);color:var(--secondary);">Reviewing</span>
+                {% elif r.status == 'resolved' %}
+                    <span class="pill success-pill">Resolved</span>
+                {% elif r.status == 'rejected' %}
+                    <span class="pill" style="background:rgba(239,68,68,.1);color:#fca5a5;">Rejected</span>
+                {% else %}
+                    <span class="pill">{{ r.status }}</span>
+                {% endif %}
+            </td>
+            <td style="font-size:12px;color:var(--muted);">{{ r.created_at|date:"d M Y" }}</td>
+            <td>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    {% if r.status != 'reviewing' %}
+                    <form method="post" action="{% url 'complaint_status' r.id 'reviewing' %}" class="inline-form">{% csrf_token %}
+                        <button class="btn small ghost" type="submit">Review</button>
+                    </form>
+                    {% endif %}
+                    {% if r.status != 'resolved' %}
+                    <form method="post" action="{% url 'complaint_status' r.id 'resolved' %}" class="inline-form">{% csrf_token %}
+                        <button class="btn small" style="background:rgba(34,197,94,0.15);color:#22c55e;border:1px solid rgba(34,197,94,0.3);" type="submit">Resolve</button>
+                    </form>
+                    {% endif %}
+                    {% if r.status != 'rejected' %}
+                    <form method="post" action="{% url 'complaint_status' r.id 'rejected' %}" class="inline-form">{% csrf_token %}
+                        <button class="btn small danger" type="submit">Reject</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% include 'portal/partials/pagination.html' with page_obj=reports %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🛡️</div>
+    <h3>No Complaints</h3>
+    <p>There are no complaint reports to review right now. The community is healthy!</p>
+</div>
+{% endif %}
+{% endblock %}

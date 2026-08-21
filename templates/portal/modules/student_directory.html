@@ -1,0 +1,77 @@
+{% extends 'portal/base.html' %}
+{% block title %}Student Directory — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Network</span>
+    <h1>Student Directory</h1>
+    <p>Connect with currently enrolled students and view their profiles.</p>
+</div>
+
+<form class="panel" method="get" style="margin-bottom:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+    <div style="flex:1;min-width:180px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Search</label>
+        <input name="q" value="{{ q }}" placeholder="Name or Register Number" style="width:100%;">
+    </div>
+    <div style="flex:1;min-width:140px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted);">Batch</label>
+        <input name="batch" value="{{ batch }}" placeholder="e.g. 2025" style="width:100%;">
+    </div>
+    <div>
+        <button class="btn" type="submit" style="height:38px;">Search</button>
+    </div>
+</form>
+
+{% if profiles %}
+<div class="cards three">
+    {% for p in profiles %}
+    <div class="card premium-alumni-card" style="display:flex;flex-direction:column;">
+        <div style="display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;">
+            {% if p.photo %}
+            <img class="avatar profile-img" src="{{ p.photo.url }}" alt="{{ p.full_name }}" style="width:48px;height:48px;{% if p.approval_status == 'verified' %}border:2px solid #22c55e;{% endif %}flex-shrink:0;">
+            {% else %}
+            <div class="avatar" style="width:48px;height:48px;font-size:20px;{% if p.approval_status == 'verified' %}border:2px solid #22c55e;{% endif %}flex-shrink:0;">{{ p.full_name|slice:':1'|upper }}</div>
+            {% endif %}
+            <div style="min-width:0;flex:1;">
+                <h3 style="margin:0 0 2px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                    {{ p.full_name }} {% if p.approval_status == 'verified' %}<span style="color:#22c55e;font-size:14px;" title="Verified Student">✓</span>{% endif %}
+                </h3>
+                <div style="font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:monospace;">{{ p.register_number|default:'No ID' }}</div>
+            </div>
+        </div>
+        
+        <div style="flex:1;">
+            <p style="font-size:13px;margin:0 0 12px;color:var(--muted);">Batch: {{ p.batch|default:'Not specified' }}</p>
+            <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:16px;">
+                {% for skill in p.skills.all|slice:":4" %}
+                <span class="chip" style="font-size:10px;padding:2px 8px;">{{ skill.name }}</span>
+                {% endfor %}
+                {% if p.skills.count > 4 %}<span class="chip" style="font-size:10px;padding:2px 8px;background:transparent;">+{{ p.skills.count|add:"-4" }}</span>{% endif %}
+            </div>
+        </div>
+        
+        <div class="card-actions" style="margin-top:0;padding-top:12px;border-top:1px solid var(--line);justify-content:space-between;">
+            <a class="btn small" href="{% url 'public_profile' p.user.username %}">View Profile</a>
+            {% if p.user != user %}
+                {% if p.user.id in accepted_connection_ids %}
+                    <a class="btn small ghost" href="{% url 'start_private_chat' p.user.username %}">💬 Chat</a>
+                {% elif p.user.id in pending_connection_ids %}
+                    <span class="pill" style="font-size:11px;">Pending</span>
+                {% else %}
+                    <form method="post" action="{% url 'send_connection' p.user.username %}" class="inline-form">{% csrf_token %}
+                        <button class="btn small ghost" type="submit">+ Connect</button>
+                    </form>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% include 'portal/partials/pagination.html' with page_obj=profiles %}
+{% else %}
+<div class="empty-state">
+    <div class="empty-icon">🎓</div>
+    <h3>No Students Found</h3>
+    <p>We couldn't find any students matching your criteria.</p>
+</div>
+{% endif %}
+{% endblock %}

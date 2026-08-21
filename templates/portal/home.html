@@ -1,0 +1,49 @@
+{% extends 'portal/base.html' %}
+{% load static %}
+{% block title %}AlumniBridge | Premium Department Network{% endblock %}
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="final-home-logo"><img src="{% static 'portal/img/logo_home_fast.webp' %}?v=gitfinal1" width="300" height="300" alt="AlumniBridge" fetchpriority="high"></div>
+        <span class="eyebrow">Smart Department Networking Platform</span>
+        <h1>Connect students, passed-out seniors and faculty in one premium digital bridge.</h1>
+        <p>Mentorship, referrals, jobs, resources, events, chat, resume review, mock interviews and department analytics in one real working system.</p>
+        <div class="actions">
+            <a class="btn large" href="{% url 'register' %}">Create Account</a>
+            <a class="btn ghost large" href="{% url 'login' %}">Login Demo</a>
+        </div>
+    </div>
+    <div class="hero-card glass">
+        <div class="window-dots"><span></span><span></span><span></span></div>
+        <h3>Department Pulse</h3>
+        <div class="stat-grid">
+            <div><strong>{{ stats.students }}</strong><span>Students</span></div>
+            <div><strong>{{ stats.alumni }}</strong><span>Alumni</span></div>
+            <div><strong>{{ stats.staff }}</strong><span>Staff</span></div>
+            <div><strong>{{ stats.jobs }}</strong><span>Open Jobs</span></div>
+        </div>
+        <div class="mini-chart"><i style="height:60%"></i><i style="height:90%"></i><i style="height:45%"></i><i style="height:80%"></i><i style="height:72%"></i></div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="section-head"><span>Premium modules</span><h2>Everything your department needs</h2></div>
+    <div class="cards four">
+        <div class="card"><b>🎯 Smart Mentor Matching</b><p>Suggests alumni based on skills, company, role, availability and rating.</p></div>
+        <div class="card"><b>💼 Jobs & Referrals</b><p>Alumni/staff post jobs and students request referrals with tracking.</p></div>
+        <div class="card"><b>📄 Resume Score</b><p>Local AI-like resume checker gives score, status and improvement points.</p></div>
+        <div class="card"><b>📊 Admin Analytics</b><p>Track students, alumni, staff, mentorship, jobs, events and activities.</p></div>
+    </div>
+</section>
+
+<section class="section split">
+    <div>
+        <span class="eyebrow">Company Network</span>
+        <h2>Show where your seniors are working.</h2>
+        <p>Build department pride by showing alumni company map, verified badges, top mentors and success stories.</p>
+    </div>
+    <div class="logo-cloud">
+        {% for company in companies %}<span>{{ company.company_name }}</span>{% empty %}<span>Zoho</span><span>TCS</span><span>Infosys</span><span>Amazon</span><span>Verteil</span>{% endfor %}
+    </div>
+</section>
+{% endblock %}

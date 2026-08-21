@@ -1,0 +1,73 @@
+{% extends 'portal/base.html' %}
+{% block title %}Mentorship — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Career</span>
+    <h1>Mentorship Program</h1>
+    <p>Book one-on-one guidance from experienced alumni and staff mentors.</p>
+</div>
+
+<div class="grid-2" style="align-items:start;gap:28px;">
+    <!-- Request Form -->
+    <form class="panel" method="post" style="position:sticky;top:80px;">
+        {% csrf_token %}
+        <h3 style="margin-bottom:4px;">🎓 Request a Mentor</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:20px;">Choose a topic and select an available mentor. They will confirm your session.</p>
+        {% for field in form %}
+        <div style="margin-bottom:16px;">
+            <label for="{{ field.id_for_label }}" style="display:block;font-weight:700;margin-bottom:6px;font-size:13px;">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+        {% endfor %}
+        <button class="btn full" type="submit">Send Request</button>
+    </form>
+
+    <!-- Mentorship Requests List -->
+    <section>
+        <h3 style="margin-bottom:16px;">My Mentorship Sessions</h3>
+        {% if requests %}
+        <div style="display:flex;flex-direction:column;gap:14px;">
+        {% for m in requests %}
+        <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px;">
+                <div>
+                    <strong style="font-size:15px;">{{ m.get_topic_display }}</strong>
+                    <div style="font-size:12px;color:var(--muted);margin-top:3px;">
+                        {{ m.student.get_full_name|default:m.student.username }} → {{ m.mentor.get_full_name|default:m.mentor.username }}
+                    </div>
+                </div>
+                <span class="pill {% if m.status == 'accepted' %}success-pill{% elif m.status == 'rejected' %}{% endif %}" style="{% if m.status == 'pending' %}background:rgba(245,158,11,0.15);color:#f59e0b;{% elif m.status == 'rejected' %}background:rgba(239,68,68,0.12);color:#fca5a5;{% endif %}">
+                    {{ m.status|capfirst }}
+                </span>
+            </div>
+            {% if m.preferred_date %}
+            <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">📅 {{ m.preferred_date }}{% if m.preferred_time %} at {{ m.preferred_time }}{% endif %}</p>
+            {% endif %}
+            {% if m.notes %}<p style="font-size:13px;color:var(--muted);margin-bottom:12px;">{{ m.notes|truncatechars:100 }}</p>{% endif %}
+            {% if user == m.mentor and m.status == 'pending' %}
+            <div style="display:flex;gap:8px;">
+                <form method="post" action="{% url 'update_mentorship_status' m.id 'accepted' %}" class="inline-form">{% csrf_token %}
+                    <button class="btn small" type="submit">✓ Accept</button>
+                </form>
+                <form method="post" action="{% url 'update_mentorship_status' m.id 'rejected' %}" class="inline-form">{% csrf_token %}
+                    <button class="btn small danger" type="submit">✕ Reject</button>
+                </form>
+            </div>
+            {% endif %}
+            {% if m.rating %}
+            <div style="margin-top:10px;font-size:13px;color:var(--muted);">⭐ Rating: {{ m.rating }}/5</div>
+            {% endif %}
+        </div>
+        {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">🎓</div>
+            <h3>No Mentorship Sessions</h3>
+            <p>Send your first request to connect with an alumni or staff mentor.</p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

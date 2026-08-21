@@ -1,0 +1,111 @@
+{% extends 'portal/base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="page-head"><span>Student Dashboard</span><h1>Hi {{ user.first_name|default:user.username }}, your placement readiness is {{ progress.readiness_score }}%</h1></div>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+    <!-- Left: KPIs -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div class="card metric kpi-card">
+            <i class="ph ph-brain" style="font-size: 24px; color: var(--primary); margin-bottom: 8px;"></i>
+            <b class="kpi-value" style="color: var(--primary);">{{ progress.aptitude }}%</b><span class="kpi-label">Aptitude</span>
+        </div>
+        <div class="card metric kpi-card">
+            <i class="ph ph-code" style="font-size: 24px; color: var(--secondary); margin-bottom: 8px;"></i>
+            <b class="kpi-value" style="color: var(--secondary);">{{ progress.dsa }}%</b><span class="kpi-label">DSA Skills</span>
+        </div>
+        <div class="card metric kpi-card">
+            <i class="ph ph-file-text" style="font-size: 24px; color: var(--success); margin-bottom: 8px;"></i>
+            <b class="kpi-value" style="color: var(--success);">{{ progress.resume }}%</b><span class="kpi-label">Resume Strength</span>
+        </div>
+        <div class="card metric kpi-card">
+            <i class="ph ph-video-camera" style="font-size: 24px; color: var(--primary); margin-bottom: 8px;"></i>
+            <b class="kpi-value" style="color: var(--primary);">{{ progress.mock_interview }}%</b><span class="kpi-label">Mock Interview</span>
+        </div>
+    </div>
+    
+    <!-- Right: AI Radar Chart -->
+    <div class="panel" style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px;">
+        <h2 style="font-size: 14px; margin-bottom: 10px; opacity: 0.8;">AI Skill Analysis vs Industry Standard</h2>
+        <div style="position: relative; height: 260px; width: 100%;">
+            <canvas id="aiSkillRadar"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('aiSkillRadar').getContext('2d');
+    
+    // Create glowing gradients
+    const gradientUser = ctx.createRadialGradient(0, 0, 0, 0, 0, 200);
+    gradientUser.addColorStop(0, 'rgba(37, 99, 235, 0.6)'); // Primary Blue
+    gradientUser.addColorStop(1, 'rgba(37, 99, 235, 0.1)');
+    
+    const gradientTarget = ctx.createRadialGradient(0, 0, 0, 0, 0, 200);
+    gradientTarget.addColorStop(0, 'rgba(34, 197, 94, 0.4)'); // Success Green
+    gradientTarget.addColorStop(1, 'rgba(34, 197, 94, 0.05)');
+
+    new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: ['Aptitude', 'Data Structures (DSA)', 'System Design', 'Resume Impact', 'Communication', 'Mock Interview'],
+            datasets: [
+                {
+                    label: 'Your Current Skills',
+                    data: [{{ progress.aptitude }}, {{ progress.dsa }}, {{ progress.dsa|add:"-15" }}, {{ progress.resume }}, {{ progress.mock_interview|add:"10" }}, {{ progress.mock_interview }}],
+                    backgroundColor: 'rgba(37, 99, 235, 0.3)',
+                    borderColor: '#2563eb',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#2563eb',
+                    pointBorderColor: '#fff',
+                    pointHoverBackgroundColor: '#fff',
+                    pointHoverBorderColor: '#2563eb',
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    fill: true
+                },
+                {
+                    label: 'Top Industry Standard',
+                    data: [85, 90, 80, 85, 90, 85],
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    borderColor: 'rgba(34, 197, 94, 0.5)',
+                    borderWidth: 2,
+                    borderDash: [5, 5],
+                    pointBackgroundColor: 'rgba(34, 197, 94, 0.5)',
+                    pointBorderColor: '#fff',
+                    pointRadius: 3,
+                    fill: true
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+                    grid: { color: 'rgba(255, 255, 255, 0.1)', circular: true },
+                    pointLabels: { color: 'var(--text)', font: { size: 11, family: 'Inter', weight: '600' } },
+                    ticks: { display: false, min: 0, max: 100 }
+                }
+            },
+            plugins: {
+                legend: { labels: { color: 'var(--text)', usePointStyle: true, font: { family: 'Inter' } } },
+                tooltip: { backgroundColor: 'rgba(0,0,0,0.8)', titleFont: { size: 14 }, padding: 12, cornerRadius: 8 }
+            }
+        }
+    });
+});
+</script>
+<style>
+.timeline-panel { background: rgba(15,23,42,0.6); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.05); border-radius: 24px; padding: 24px; }
+.timeline-row { display: flex; gap: 16px; padding-bottom: 20px; border-left: 2px solid rgba(37,99,235,0.2); position: relative; margin-left: 10px; padding-left: 20px; transition: all 0.3s ease; }
+.timeline-row:hover { border-left-color: var(--primary); background: rgba(255,255,255,0.02); transform: translateX(5px); }
+.timeline-row::before { content: ''; position: absolute; left: -7px; top: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 2px solid var(--primary); }
+</style>
+<div class="grid-2">
+    <section class="timeline-panel"><h2>Latest Opportunities</h2>{% for job in jobs %}<div class="timeline-row"><div><b>{{ job.title }}</b><p style="color:var(--muted); font-size:13px; margin:4px 0;">{{ job.company }} · {{ job.location }}</p></div><a class="btn small" style="margin-left:auto; height:fit-content;" href="{% url 'job_apply' job.id %}">Apply</a></div>{% endfor %}</section>
+    <section class="timeline-panel"><h2>Mentorship Updates</h2>{% for m in mentorships %}<div class="timeline-row"><div><b>{{ m.get_topic_display }}</b><p style="color:var(--muted); font-size:13px; margin:4px 0;">Mentor: {{ m.mentor.get_full_name }} <br/> Status: <span style="color:var(--primary);">{{ m.status }}</span></p></div></div>{% empty %}<div class="empty-state"><div class="empty-icon">🎓</div><h4>No active mentorships</h4><p>Connect with industry leaders to get started.</p><a class="btn" href="{% url 'mentorship' %}">Find a Mentor</a></div>{% endfor %}</section>
+</div>
+{% endblock %}

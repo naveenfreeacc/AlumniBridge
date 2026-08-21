@@ -1,0 +1,91 @@
+{% extends 'portal/base.html' %}
+{% block title %}Connections — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Network</span>
+    <h1>Connections</h1>
+    <p>Manage your connection requests. Approved connections unlock direct messaging.</p>
+</div>
+
+<div class="grid-2" style="align-items:stretch;gap:28px;">
+    <!-- Received Requests -->
+    <section>
+        <h2 style="margin-bottom:16px;">📥 Received Requests</h2>
+        {% if received %}
+        <div style="display:flex;flex-direction:column;gap:16px;">
+            {% for c in received %}
+            <div class="card panel">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <i class="ph ph-user-circle" style="font-size:32px;color:var(--muted);"></i>
+                        <div>
+                            <strong style="font-size:15px;">{{ c.sender.get_full_name|default:c.sender.username }}</strong>
+                            <div style="font-size:13px;color:var(--muted);margin-top:2px;">{{ c.sender.profile.get_role_display|default:'User' }}</div>
+                        </div>
+                    </div>
+                    <span class="pill" style="{% if c.status == 'accepted' %}background:rgba(34,197,94,0.15);color:var(--success);{% elif c.status == 'rejected' %}background:rgba(239,68,68,0.12);color:var(--danger);{% else %}background:rgba(245,158,11,0.15);color:#f59e0b;{% endif %}">{{ c.status|capfirst }}</span>
+                </div>
+                <p style="font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.5;">{{ c.message|default:'No message provided.' }}</p>
+                <div class="card-actions">
+                    {% if c.status == 'pending' %}
+                    <form method="post" action="{% url 'update_connection' c.id 'accepted' %}" class="inline-form" style="margin:0;">{% csrf_token %}
+                        <button class="btn small" type="submit"><i class="ph ph-check"></i> Accept &amp; Enable Chat</button>
+                    </form>
+                    <form method="post" action="{% url 'update_connection' c.id 'rejected' %}" class="inline-form" style="margin:0;">{% csrf_token %}
+                        <button class="btn small ghost danger" style="color:var(--danger)!important;" type="submit"><i class="ph ph-x"></i> Reject</button>
+                    </form>
+                    {% elif c.status == 'accepted' %}
+                    <a class="btn small ghost" href="{% url 'start_private_chat' c.sender.username %}"><i class="ph ph-chat-teardrop"></i> Chat</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state panel card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;">
+            <i class="ph ph-inbox-in" style="font-size:48px;color:var(--muted);margin-bottom:16px;"></i>
+            <h3 style="margin-bottom:8px;">No Received Requests</h3>
+            <p style="color:var(--muted);">You don't have any pending connection requests right now.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- Sent Requests -->
+    <section>
+        <h2 style="margin-bottom:16px;">📤 Sent Requests</h2>
+        {% if sent %}
+        <div style="display:flex;flex-direction:column;gap:16px;">
+            {% for c in sent %}
+            <div class="card panel">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px;">
+                    <div style="display:flex;gap:12px;align-items:center;">
+                        <i class="ph ph-user-circle" style="font-size:32px;color:var(--muted);"></i>
+                        <div>
+                            <strong style="font-size:15px;">{{ c.receiver.get_full_name|default:c.receiver.username }}</strong>
+                            <div style="font-size:13px;color:var(--muted);margin-top:2px;">{{ c.receiver.profile.get_role_display|default:'User' }}</div>
+                        </div>
+                    </div>
+                    <span class="pill" style="{% if c.status == 'accepted' %}background:rgba(34,197,94,0.15);color:var(--success);{% elif c.status == 'rejected' %}background:rgba(239,68,68,0.12);color:var(--danger);{% else %}background:rgba(245,158,11,0.15);color:#f59e0b;{% endif %}">{{ c.status|capfirst }}</span>
+                </div>
+                <p style="font-size:14px;color:var(--muted);margin-bottom:16px;line-height:1.5;">{{ c.message|default:'No message provided.' }}</p>
+                <div class="card-actions">
+                    {% if c.status == 'accepted' %}
+                    <a class="btn small ghost" href="{% url 'start_private_chat' c.receiver.username %}"><i class="ph ph-chat-teardrop"></i> Chat</a>
+                    {% else %}
+                    <span style="font-size:13px;color:var(--muted);"><i class="ph ph-clock"></i> Waiting for response...</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state panel card" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 24px;text-align:center;">
+            <i class="ph ph-paper-plane-right" style="font-size:48px;color:var(--muted);margin-bottom:16px;"></i>
+            <h3 style="margin-bottom:8px;">No Sent Requests</h3>
+            <p style="color:var(--muted);margin-bottom:16px;">You haven't sent any connection requests yet.</p>
+            <a class="btn ghost" href="{% url 'alumni_directory' %}">Browse Alumni</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

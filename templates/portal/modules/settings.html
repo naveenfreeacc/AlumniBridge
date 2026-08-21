@@ -1,0 +1,64 @@
+{% extends 'portal/base.html' %}
+{% block title %}Settings — AlumniBridge{% endblock %}
+{% block content %}
+<div class="page-head">
+    <span>Account Settings</span>
+    <h1>Settings &amp; Security</h1>
+</div>
+
+<div class="grid-2" style="gap:24px;align-items:start;">
+    <!-- Password Change Card -->
+    <div class="panel">
+        <h3 style="margin-bottom:4px;">🔐 Change Password</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Keep your account secure by using a strong, unique password.</p>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="change_password" value="1">
+            {% for field in pwd_form %}
+            <div style="margin-bottom:14px;">
+                <label for="{{ field.id_for_label }}" style="display:block;font-weight:700;margin-bottom:6px;">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <ul class="errorlist">{% for err in field.errors %}<li>{{ err }}</li>{% endfor %}</ul>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% if pwd_form.non_field_errors %}
+            <div style="color:var(--danger);margin-bottom:12px;font-size:13px;">{{ pwd_form.non_field_errors }}</div>
+            {% endif %}
+            <button class="btn" type="submit">Update Password</button>
+        </form>
+    </div>
+
+    <!-- Other Settings -->
+    <div style="display:flex;flex-direction:column;gap:18px;">
+        <div class="panel">
+            <h3 style="margin-bottom:6px;">🎨 Theme</h3>
+            <p style="color:var(--muted);margin-bottom:14px;">Toggle between dark and light modes. Your preference is saved locally.</p>
+            <button class="btn ghost" type="button" onclick="toggleTheme()">Toggle Dark / Light Mode</button>
+        </div>
+
+        <div class="panel">
+            <h3 style="margin-bottom:6px;">👤 Profile</h3>
+            <p style="color:var(--muted);margin-bottom:14px;">Edit your profile information, upload a photo, update your skills and social links.</p>
+            <a class="btn ghost" href="{% url 'profile_edit' %}">Edit Profile</a>
+        </div>
+
+        <div class="panel">
+            <h3 style="margin-bottom:6px;">🔒 Privacy &amp; Access</h3>
+            <p style="color:var(--muted);font-size:14px;">Only approved department members can view the alumni network directory. Your contact information is visible only to connected users.</p>
+        </div>
+
+        <div class="panel">
+            <h3 style="margin-bottom:6px;">📧 Email Verification</h3>
+            {% if user.profile.email_verified %}
+            <span class="pill success-pill" style="display:inline-block;margin-bottom:10px;">✓ Email Verified</span>
+            {% else %}
+            <span class="pill warn-pill" style="display:inline-block;margin-bottom:10px;">⚠ Email Not Verified</span>
+            <p style="color:var(--muted);margin-bottom:12px;font-size:13px;">Your email needs to be verified to access all features.</p>
+            <a class="btn ghost" href="{% url 'resend_verification' %}">Resend Verification Email</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

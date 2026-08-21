@@ -1,0 +1,22 @@
+{% extends 'portal/base.html' %}
+{% block title %}Certificate Verification — AlumniBridge{% endblock %}
+{% block content %}
+<div style="display:flex;justify-content:center;align-items:center;min-height:70vh;padding:20px;">
+    <div class="center-card glass" style="text-align:center;max-width:500px;width:100%;padding:40px 30px;border-top:4px solid #22c55e;">
+        <div style="font-size:64px;margin-bottom:20px;">✅</div>
+        <span class="eyebrow" style="color:#22c55e;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:12px;margin-bottom:8px;display:block;">Verified Authentic</span>
+        <h1 style="margin-bottom:24px;font-size:28px;">Certificate is Valid</h1>
+        
+        <div style="background:rgba(255,255,255,0.03);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:left;margin-bottom:24px;">
+            <p style="font-size:15px;margin-bottom:12px;line-height:1.6;">
+                This confirms that <strong style="color:var(--text);font-size:16px;">{{ reg.user.get_full_name|default:reg.user.username }}</strong> successfully attended the event:
+            </p>
+            <h3 style="color:var(--primary);margin-bottom:12px;font-size:18px;">{{ reg.event.title }}</h3>
+            <p style="font-size:14px;color:var(--muted);margin-bottom:8px;">📅 <b>Date:</b> {{ reg.event.date }}</p>
+            <p style="font-size:14px;color:var(--muted);margin-bottom:0;font-family:monospace;">🔖 <b>ID:</b> {{ cert.certificate_id }}</p>
+        </div>
+        
+        <a class="btn ghost full" href="{% url 'home' %}">Return to Home</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,223 @@
+<script>
+(function () {
+    'use strict';
+
+    if (window.__ALUMNIBRIDGE_CHATBOT_INITIALIZED__) return;
+    window.__ALUMNIBRIDGE_CHATBOT_INITIALIZED__ = true;
+
+    const root = document.getElementById('abChatRoot');
+    if (!root) return;
+
+    const fab = document.getElementById('abChatFab');
+    const win = document.getElementById('abChatWindow');
+    const closeBtn = document.getElementById('abChatClose');
+    const body = document.getElementById('abChatBody');
+    const form = document.getElementById('abChatForm');
+    const input = document.getElementById('abChatInput');
+    const micBtn = document.getElementById('abMicBtn');
+    const voiceToggle = document.getElementById('abVoiceToggle');
+    const langBtns = root.querySelectorAll('.ab-lang-btn');
+    const askUrl = root.dataset.askUrl || '';
+    const csrfToken = root.dataset.csrf || '';
+    const sendBtn = form.querySelector('.ab-send-btn');
+    const state = { open: false, voiceEnabled: false, listening: false, language: 'en', requestInProgress: false, abortController: null };
+    let recognizer = null;
+    let greeted = false;
+
+    function stopSpeaking() {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function stopListening() {
+        if (recognizer && state.listening) {
+            try { recognizer.stop(); } catch (error) { console.warn('Speech recognition stop error:', error); }
+        }
+        state.listening = false;
+        micBtn.classList.remove('listening');
+        micBtn.setAttribute('aria-pressed', 'false');
+    }
+
+    function bubble(text, who, isHtml=false) {
+        const item = document.createElement('div');
+        item.className = 'ab-bubble ' + (who === 'user' ? 'ab-user' : 'ab-bot');
+        if (isHtml) { item.innerHTML = text; } else { item.textContent = text; }
+        body.appendChild(item);
+        body.scrollTop = body.scrollHeight;
+        return item;
+    }
+
+    function greet() {
+        if (!greeted) {
+            bubble("Hi! I'm the AlumniBridge Assistant. Ask me about jobs, mentorship, events, resume review, and more.", 'bot');
+            greeted = true;
+        }
+    }
+
+    function openChat() {
+        state.open = true;
+        root.classList.add('ab-open');
+        fab.setAttribute('aria-expanded', 'true');
+        win.setAttribute('aria-hidden', 'false');
+        greet();
+        input.focus();
+    }
+
+    function closeChat() {
+        state.open = false;
+        root.classList.remove('ab-open');
+        fab.setAttribute('aria-expanded', 'false');
+        win.setAttribute('aria-hidden', 'true');
+        stopListening();
+        stopSpeaking();
+        if (state.abortController) {
+            state.abortController.abort();
+            resetRequestState();
+        }
+        fab.focus();
+    }
+
+    function updateVoice() {
+        voiceToggle.textContent = state.voiceEnabled ? 'Voice ON' : 'Voice OFF';
+        voiceToggle.setAttribute('aria-pressed', String(state.voiceEnabled));
+        voiceToggle.classList.toggle('on', state.voiceEnabled);
+        micBtn.disabled = !recognizer;
+    }
+
+    function speak(text, lang) {
+        if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+        stopSpeaking();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = lang === 'ta' ? 'ta-IN' : 'en-IN';
+        window.speechSynthesis.speak(utterance);
+    }
+
+    function errorMessage(status) {
+        if (status === 403) return 'Your session/security token expired. Refresh the page and try again.';
+        if (status === 404) return 'Chat service endpoint was not found.';
+        if (status >= 500) return 'AlumniBridge server error. Please try again.';
+        return 'Unable to connect to the AlumniBridge server. Please try again.';
+    }
+
+    function resetRequestState() {
+        state.requestInProgress = false;
+        state.abortController = null;
+        sendBtn.textContent = '➤';
+        sendBtn.title = 'Send';
+        input.disabled = false;
+        input.focus();
+    }
+
+    async function ask(message) {
+        if (!message || state.requestInProgress || !askUrl) return;
+        state.requestInProgress = true;
+        state.abortController = new AbortController();
+        
+        sendBtn.textContent = '■';
+        sendBtn.title = 'Stop Generating';
+        
+        bubble(message, 'user');
+        const waiting = bubble('Thinking...', 'bot');
+        
+        try {
+            const response = await fetch(askUrl, {
+                method: 'POST', credentials: 'same-origin',
+                headers: {'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8', 'X-CSRFToken': csrfToken, 'X-Requested-With': 'XMLHttpRequest'},
+                body: new URLSearchParams({message: message, lang: state.language}),
+                signal: state.abortController.signal
+            });
+            let data = null;
+            try { data = await response.json(); } catch (error) { console.error('Invalid chatbot JSON:', error); }
+            if (!response.ok) throw new Error(errorMessage(response.status));
+            if (!data || typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('The chatbot returned an empty response.');
+            
+            waiting.innerHTML = data.reply;
+            if (data.navigate) {
+                setTimeout(() => window.location.href = data.navigate, 1500);
+            } else {
+                speak(waiting.textContent, data.lang || state.language);
+            }
+        } catch (error) {
+            if (error.name === 'AbortError') {
+                waiting.textContent = 'Stopped.';
+            } else {
+                console.error('AlumniBridge chatbot error:', error);
+                waiting.textContent = error.message || 'Unable to connect to the AlumniBridge server. Please try again.';
+            }
+        } finally {
+            resetRequestState();
+            body.scrollTop = body.scrollHeight;
+        }
+    }
+
+    fab.addEventListener('click', function (event) { event.preventDefault(); event.stopPropagation(); openChat(); });
+    closeBtn.addEventListener('click', function (event) { event.preventDefault(); event.stopPropagation(); closeChat(); });
+    
+    sendBtn.addEventListener('click', function(event) {
+        if (state.requestInProgress) {
+            event.preventDefault();
+            if (state.abortController) {
+                state.abortController.abort();
+                stopSpeaking();
+                stopListening();
+            }
+        }
+    });
+
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (state.requestInProgress) return;
+        const message = input.value.trim();
+        if (!message) return;
+        input.value = '';
+        ask(message);
+    });
+    
+    input.addEventListener('keydown', function (event) {
+        if (event.key === 'Enter' && !event.shiftKey) { 
+            event.preventDefault(); 
+            if (!state.requestInProgress) form.requestSubmit(); 
+        }
+    });
+    
+    voiceToggle.addEventListener('click', function () {
+        state.voiceEnabled = !state.voiceEnabled;
+        if (!state.voiceEnabled) stopSpeaking();
+        updateVoice();
+    });
+    
+    langBtns.forEach(function (button) {
+        button.addEventListener('click', function () {
+            state.language = button.dataset.lang || 'en';
+            langBtns.forEach(function (item) { item.classList.toggle('active', item === button); });
+            if (state.listening) stopListening();
+        });
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+        recognizer = new SpeechRecognition();
+        recognizer.continuous = false;
+        recognizer.interimResults = false;
+        recognizer.maxAlternatives = 1;
+        micBtn.addEventListener('click', function () {
+            if (state.listening) { stopListening(); return; }
+            recognizer.lang = state.language === 'ta' ? 'ta-IN' : 'en-IN';
+            try { recognizer.start(); } catch (error) { console.warn('Could not start microphone:', error); }
+        });
+        recognizer.onstart = function () { state.listening = true; micBtn.classList.add('listening'); micBtn.setAttribute('aria-pressed', 'true'); };
+        recognizer.onend = stopListening;
+        recognizer.onerror = function (event) { console.warn('Speech recognition error:', event.error); stopListening(); };
+        recognizer.onresult = function (event) {
+            const transcript = event.results[0][0].transcript.trim();
+            if (transcript) { input.value = transcript; form.requestSubmit(); }
+        };
+    } else {
+        micBtn.disabled = true;
+        micBtn.title = 'Voice input is not supported by this browser.';
+    }
+
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && state.open) closeChat(); });
+    updateVoice();
+    closeChat();
+}())
+</script>

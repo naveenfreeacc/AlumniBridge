@@ -1,0 +1,26 @@
+AlumniBridge modules added:
+1. Accounts and approval
+2. Profiles and digital ID
+3. Student dashboard
+4. Alumni dashboard
+5. Staff dashboard
+6. Admin dashboard
+7. Alumni search/recommendation
+8. Mentorship booking
+9. Jobs/applications
+10. Referral tracking
+11. Events/attendance/certificate concept
+12. Announcements
+13. Resources
+14. Forum
+15. Chat
+16. Resume score/review
+17. Mock interview
+18. Career roadmap generator
+19. Company network
+20. Achievement wall
+21. Notifications
+22. Reports
+23. Complaints
+24. Logs
+25. Settings
